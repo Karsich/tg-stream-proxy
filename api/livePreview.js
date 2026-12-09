@@ -33,8 +33,16 @@ module.exports = async function handler(req, res) {
   const MUTED = '#c9a184';
   const CTA = '#FF5722';            // фирменный акцент кнопки
 
-   // Используем встроенный Noto Sans (поддерживает кириллицу)
-  const fonts = [];
+    // Загружаем шрифты из репозитория
+  const [regular, bold] = await Promise.all([
+    fetch('https://raw.githubusercontent.com/Karsich/tg-stream-proxy/main/fonts/NotoSans-Regular.ttf').then((r) => r.arrayBuffer()),
+    fetch('https://raw.githubusercontent.com/Karsich/tg-stream-proxy/main/fonts/NotoSans-Bold.ttf').then((r) => r.arrayBuffer()),
+  ]);
+  
+  const fonts = [
+    { name: 'Noto Sans', data: regular, weight: 400 },
+    { name: 'Noto Sans', data: bold, weight: 800 },
+  ];
   const fontFamily = 'Noto Sans';
   
 
