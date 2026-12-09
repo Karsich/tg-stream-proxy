@@ -1,8 +1,9 @@
-const { ImageResponse } = require('@vercel/og');
-const React = require('react');
-const { createElement: h } = React;
-
 module.exports = async function handler(req, res) {
+  // Dynamic import для ESM-модуля
+  const { ImageResponse } = await import('@vercel/og');
+  const React = await import('react');
+  const { createElement: h } = React.default;
+
   const key = req.query.key;
   const game = req.query.game || 'Just Chatting';
   const title = req.query.title || 'Стрим';
