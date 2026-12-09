@@ -1,5 +1,4 @@
 module.exports = async function handler(req, res) {
-  // Dynamic import для ESM-модуля
   const { ImageResponse } = await import('@vercel/og');
   const React = await import('react');
   const { createElement: h } = React.default;
@@ -17,10 +16,6 @@ module.exports = async function handler(req, res) {
     return res.status(403).json({ error: 'Неверный ключ' });
   }
 
-  const fontData = await fetch(
-    'https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiA.woff2'
-  ).then((r) => r.arrayBuffer());
-
   const element = h(
     'div',
     {
@@ -32,7 +27,7 @@ module.exports = async function handler(req, res) {
         background: 'linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)',
         padding: '70px',
         boxSizing: 'border-box',
-        fontFamily: 'Inter',
+        fontFamily: '"Noto Sans"',
         color: 'white',
       },
     },
@@ -82,10 +77,10 @@ module.exports = async function handler(req, res) {
     ]
   );
 
+  // Используем встроенный Noto Sans (поддерживает кириллицу)
   const image = new ImageResponse(element, {
     width: 1280,
     height: 720,
-    fonts: [{ name: 'Inter', data: fontData, weight: 400 }],
   });
 
   const arrayBuffer = await image.arrayBuffer();
