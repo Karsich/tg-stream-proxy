@@ -34,7 +34,7 @@ module.exports = async function handler(req, res) {
         display: 'flex',
         width: '100%',
         justifyContent: 'space-between',
-        transform: offset ? 'translateX(38px)' : 'none',
+        transform: offset ? 'translateX(38px)' : 'translateX(0px)',
       },
     },
     Array.from({ length: 9 }).map((_, i) =>
