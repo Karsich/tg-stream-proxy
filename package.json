@@ -1,5 +1,13 @@
 {
   "name": "tg-stream-proxy",
   "version": "1.0.0",
-  "dependencies": {}
+  "type": "module",
+  "dependencies": {
+    "@vercel/og": "^0.6.4",
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.2.0"
+  }
 }
