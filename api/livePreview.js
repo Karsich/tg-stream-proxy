@@ -33,22 +33,10 @@ module.exports = async function handler(req, res) {
   const MUTED = '#c9a184';
   const CTA = '#FF5722';            // фирменный акцент кнопки
 
-  // ===== ЗАГРУЗКА ШРИФТА NUNITO (пункт 4) =====
-  let fonts = [];
-  let fontFamily = 'Noto Sans';
-  try {
-    const [regular, bold] = await Promise.all([
-      fetch('https://fonts.cdnfonts.com/s/15261/Nunito-Regular.ttf').then((r) => r.arrayBuffer()),
-      fetch('https://fonts.cdnfonts.com/s/15261/Nunito-ExtraBold.ttf').then((r) => r.arrayBuffer()),
-    ]);
-    fonts = [
-      { name: 'Nunito', data: regular, weight: 400 },
-      { name: 'Nunito', data: bold, weight: 800 },
-    ];
-    fontFamily = 'Nunito';
-  } catch (e) {
-    // если шрифт не загрузился — используем встроенный Noto Sans
-  }
+   // Используем встроенный Noto Sans (поддерживает кириллицу)
+  const fonts = [];
+  const fontFamily = 'Noto Sans';
+  
 
   // ===== РЯД КИРПИЧЕЙ С БЛИКОМ (пункт 1) =====
   const brickRow = (offset) => h(
