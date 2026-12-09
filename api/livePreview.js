@@ -76,9 +76,9 @@ module.exports = async function handler(req, res) {
   );
 
   // ===== CSS-ЛАПКА (точный цвет #8D6E63, как в ТЗ) =====
-  const paw = h(
+    const paw = h(
     'div',
-    { style: { width: '32px', height: '32px', position: 'relative', marginRight: '8px' } },
+    { style: { width: '32px', height: '32px', position: 'relative', marginRight: '8px', display: 'flex' } },
     [
       h('div', { style: { position: 'absolute', top: '0', left: '2px', width: '7px', height: '7px', background: PAW, borderRadius: '50%' } }),
       h('div', { style: { position: 'absolute', top: '0', left: '12px', width: '7px', height: '7px', background: PAW, borderRadius: '50%' } }),
@@ -87,9 +87,9 @@ module.exports = async function handler(req, res) {
     ]
   );
 
-  const element = h(
+    const element = h(
     'div',
-    { style: { width: '1280px', height: '720px', position: 'relative', overflow: 'hidden', fontFamily: fontFamily, color: '#FFFFFF' } },
+    { style: { width: '1280px', height: '720px', position: 'relative', overflow: 'hidden', fontFamily: fontFamily, color: '#FFFFFF', display: 'flex' } },
     [
       // 1.1 кирпичи
       wall,
