@@ -3,7 +3,7 @@ export default function handler(req, res) {
   const key = req.query.key;
   if (key !== process.env.SECRET_KEY) {
     return res.status(403).json({ error: 'Неверный ключ' });
-  }
+  } 
 
   const text = req.query.text;
   if (!text) {
