@@ -5,7 +5,7 @@ module.exports = async function handler(req, res) {
 
   const key = req.query.key;
   const game = req.query.game || 'Just Chatting';
-  const title = req.query.title || 'Стрим';
+  const rawTitle = req.query.title || 'Стрим';
   const twitchUser = req.query.twitchUser || 'streamer';
 
   const SECRET_KEY = process.env.SECRET_KEY || '';
@@ -16,17 +16,41 @@ module.exports = async function handler(req, res) {
     return res.status(403).json({ error: 'Неверный ключ' });
   }
 
-  // ===== ПАЛИТРА ПОДВАЛА (меняй тут) =====
-  const ORANGE = '#ff8c1a';        // основной оранжевый (котик, акценты)
-  const ORANGE_DARK = '#e0650a';   // тёмно-оранжевый для кнопки
-  const BRICK = '#5c3a2e';         // цвет кирпича
-  const BRICK_DARK = '#3a241c';    // тёмный кирпич (чередование)
-  const MORTAR = '#241612';        // цвет шва/фона подвала
-  const GLOW = 'rgba(255,140,26,0.35)'; // свет от лампочки
-  const WHITE = '#fff5ec';         // тёплый белый текст
-  const MUTED = '#c9a184';         // приглушённый для ника
+  // Разбиваем заголовок по '|': главное + приглушённый хвост (пункт 5)
+  const parts = rawTitle.split('|').map((s) => s.trim()).filter(Boolean);
+  const mainTitle = parts[0] || rawTitle;
+  const subTitle = parts.length > 1 ? parts.slice(1).join(' | ') : '';
 
-  // ===== РЯД КИРПИЧЕЙ (имитация кладки у основания) =====
+  // ===== ПАЛИТРА ПОДВАЛА (пункт 1) =====
+  const ORANGE = '#ff8c1a';
+  const ORANGE_DARK = '#e0650a';
+  const BRICK = '#3E2723';          // базовый тёмно-коричневый
+  const BRICK_LIGHT = '#4E342E';    // второй оттенок
+  const BRICK_HILITE = '#8D6E63';   // тёплый терракотовый блик
+  const MORTAR = '#1a0f0b';         // фон-«подвал»
+  const LAMP = 'rgba(255,183,77,0.35)'; // янтарный свет #FFB74D ~35%
+  const WHITE = '#fff5ec';
+  const MUTED = '#c9a184';
+  const CTA = '#FF5722';            // фирменный акцент кнопки
+
+  // ===== ЗАГРУЗКА ШРИФТА NUNITO (пункт 4) с fallback =====
+  let fonts = [];
+  let fontFamily = 'Noto Sans';
+  try {
+    const [regular, bold] = await Promise.all([
+      fetch('https://cdn.jsdelivr.net/gh/googlefonts/nunito@main/fonts/ttf/Nunito-Regular.ttf').then((r) => r.arrayBuffer()),
+      fetch('https://cdn.jsdelivr.net/gh/googlefonts/nunito@main/fonts/ttf/Nunito-ExtraBold.ttf').then((r) => r.arrayBuffer()),
+    ]);
+    fonts = [
+      { name: 'Nunito', data: regular, weight: 400 },
+      { name: 'Nunito', data: bold, weight: 800 },
+    ];
+    fontFamily = 'Nunito';
+  } catch (e) {
+    // если шрифт не загрузился — используем встроенный Noto Sans
+  }
+
+  // ===== РЯД КИРПИЧЕЙ С БЛИКОМ (пункт 1) =====
   const brickRow = (offset) => h(
     'div',
     {
@@ -41,11 +65,11 @@ module.exports = async function handler(req, res) {
       h('div', {
         style: {
           width: '150px',
-          height: '46px',
-          background: i % 2 === 0 ? BRICK : BRICK_DARK,
+          height: '48px',
+          background: `linear-gradient(180deg, ${BRICK_HILITE} 0%, ${i % 2 === 0 ? BRICK : BRICK_LIGHT} 55%, ${MORTAR} 100%)`,
           borderRadius: '6px',
           marginRight: '10px',
-          boxShadow: 'inset 0 -6px 0 rgba(0,0,0,0.25)',
+          boxShadow: 'inset 0 -6px 0 rgba(0,0,0,0.35)',
         },
       })
     )
@@ -59,47 +83,53 @@ module.exports = async function handler(req, res) {
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        background: `linear-gradient(180deg, ${MORTAR} 0%, #1a0f0b 100%)`,
-        fontFamily: '"Noto Sans"',
+        background: `linear-gradient(180deg, ${MORTAR} 0%, #241612 100%)`,
+        fontFamily: fontFamily,
         color: WHITE,
         position: 'relative',
         overflow: 'hidden',
       },
     },
     [
-      // Свет от лампочки в углу подвала
+      // Свет от «лампочки» в углу подвала (пункт 1)
       h('div', {
         style: {
           position: 'absolute',
-          top: '-180px',
-          left: '-180px',
-          width: '600px',
-          height: '600px',
-          background: `radial-gradient(circle, ${GLOW} 0%, transparent 70%)`,
+          top: '-220px',
+          left: '-220px',
+          width: '720px',
+          height: '720px',
+          background: `radial-gradient(circle, ${LAMP} 0%, transparent 70%)`,
           borderRadius: '50%',
         },
       }),
 
-      // Кирпичная кладка у основания (два ряда со смещением)
+      // Виньетка по краям (пункт 1)
+      h('div', {
+        style: {
+          position: 'absolute',
+          top: 0, left: 0, right: 0, bottom: 0,
+          background: 'radial-gradient(circle at 50% 40%, transparent 35%, rgba(0,0,0,0.5) 100%)',
+        },
+      }),
+
+      // Кирпичная кладка у основания (пункт 1)
       h(
         'div',
         {
           style: {
             position: 'absolute',
-            bottom: '0',
-            left: '0',
-            right: '0',
+            bottom: 0, left: 0, right: 0,
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
-            padding: '0 0 0 0',
-            opacity: '0.55',
+            opacity: '0.8',
           },
         },
         [brickRow(false), brickRow(true)]
       ),
 
-      // Верхняя часть: LIVE + котик
+      // ===== ВЕРХ: LIVE (слева) + котик (справа, крупнее) — F-pattern =====
       h(
         'div',
         {
@@ -107,30 +137,30 @@ module.exports = async function handler(req, res) {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            padding: '70px 70px 0 70px',
+            padding: '60px 70px 0 70px',
             position: 'relative',
             zIndex: 2,
           },
         },
         [
-          // Бейдж LIVE
+          // Индикатор LIVE (пункт 7)
           h(
             'div',
             { style: { display: 'flex', alignItems: 'center' } },
             [
               h('div', {
                 style: {
-                  width: '24px',
-                  height: '24px',
+                  width: '28px',
+                  height: '28px',
                   background: '#ff3b30',
                   borderRadius: '50%',
                   marginRight: '20px',
-                  boxShadow: '0 0 24px rgba(255,59,48,0.7)',
+                  boxShadow: '0 0 18px rgba(255,59,48,0.8), 0 0 40px rgba(255,59,48,0.5)',
                 },
               }),
               h('div', {
                 style: {
-                  fontSize: '54px',
+                  fontSize: '50px',
                   fontWeight: 800,
                   letterSpacing: '8px',
                   color: ORANGE,
@@ -139,86 +169,111 @@ module.exports = async function handler(req, res) {
               }, 'LIVE'),
             ]
           ),
-
-          // Котик-аватар в оранжевом круге с "меховой" тенью
+          // Котик-аватар крупнее + outer glow (пункт 6)
           h('div', {
             style: {
-              width: '150px',
-              height: '150px',
+              width: '170px',
+              height: '170px',
               borderRadius: '50%',
               background: `linear-gradient(135deg, ${ORANGE} 0%, ${ORANGE_DARK} 100%)`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '90px',
-              boxShadow: `0 0 0 8px rgba(255,140,26,0.25), 0 0 40px rgba(255,140,26,0.5)`,
+              fontSize: '100px',
+              boxShadow: `0 0 0 10px rgba(255,140,26,0.2), 0 0 50px rgba(255,140,26,0.55)`,
             },
           }, '🐱'),
         ]
       ),
 
-      // Название стрима
+      // ===== ЦЕНТР: главный заголовок (пункт 6) =====
       h('div', {
         style: {
-          fontSize: '82px',
+          fontSize: '80px',
           fontWeight: 800,
           lineHeight: 1.1,
-          padding: '40px 70px 20px 70px',
+          padding: '40px 70px 16px 70px',
           maxWidth: '1140px',
           position: 'relative',
           zIndex: 2,
         },
-      }, title),
+      }, mainTitle),
 
-      // Игра
+      // Тема стрима с лапкой (пункт 3)
       h('div', {
         style: {
-          fontSize: '44px',
+          fontSize: '42px',
           color: ORANGE,
-          fontWeight: 600,
+          fontWeight: 400,
           padding: '0 70px',
-          marginBottom: 'auto',
           position: 'relative',
           zIndex: 2,
         },
-      }, '🎮 ' + game),
+      }, '🐾 ' + game),
 
-      // Нижняя строка: ник + кнопка
+      // Приглушённый хвост «25/5 pomo» (пункт 5)
+      ...(subTitle ? [
+        h('div', {
+          style: {
+            fontSize: '30px',
+            color: 'rgba(255,245,236,0.8)',
+            fontWeight: 400,
+            padding: '10px 70px 0 70px',
+            position: 'relative',
+            zIndex: 2,
+          },
+        }, subTitle),
+      ] : []),
+
+      // Растягиваем пространство, чтобы низ прижался к футеру
+      h('div', { style: { flexGrow: 1 } }),
+
+      // ===== НИЗ: кнопка CTA справа (пункт 2) =====
       h(
         'div',
         {
           style: {
             display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '0 70px 90px 70px',
+            justifyContent: 'flex-end',
+            padding: '0 70px',
             position: 'relative',
             zIndex: 2,
           },
         },
         [
           h('div', {
-            style: { fontSize: '36px', color: MUTED, fontWeight: 500 },
-          }, 'twitch.tv/' + twitchUser),
-          h('div', {
             style: {
               fontSize: '34px',
-              color: '#1a0f0b',
+              color: '#ffffff',
               fontWeight: 800,
-              background: `linear-gradient(90deg, ${ORANGE} 0%, ${ORANGE_DARK} 100%)`,
-              padding: '16px 38px',
-              borderRadius: '50px',
-              boxShadow: '0 0 30px rgba(255,140,26,0.5)',
+              background: CTA,
+              padding: '18px 40px',
+              borderRadius: '14px',
+              boxShadow: '0 10px 26px rgba(255,87,34,0.5)',
             },
           }, 'Заходи смотреть!'),
         ]
       ),
+
+      // Ссылка на Twitch — самый низ, мелко, по центру, прозрачно (пункт 6)
+      h('div', {
+        style: {
+          fontSize: '28px',
+          color: 'rgba(255,245,236,0.55)',
+          fontWeight: 400,
+          textAlign: 'center',
+          padding: '24px 0 36px 0',
+          position: 'relative',
+          zIndex: 2,
+        },
+      }, 'twitch.tv/' + twitchUser),
     ]
   );
 
   const image = new ImageResponse(element, {
     width: 1280,
     height: 720,
+    fonts,
   });
 
   const arrayBuffer = await image.arrayBuffer();
@@ -228,7 +283,7 @@ module.exports = async function handler(req, res) {
   formData.append('photo', new Blob([arrayBuffer], { type: 'image/png' }), 'preview.png');
   formData.append(
     'caption',
-    '🔴 Стрим начался!\n🎮 ' + game + '\n📺 ' + title + '\n\n🔗 twitch.tv/' + twitchUser
+    '🔴 Стрим начался!\n🐾 ' + game + '\n📺 ' + rawTitle + '\n\n🔗 twitch.tv/' + twitchUser
   );
 
   try {
