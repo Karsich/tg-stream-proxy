@@ -33,13 +33,13 @@ module.exports = async function handler(req, res) {
   const MUTED = '#c9a184';
   const CTA = '#FF5722';            // фирменный акцент кнопки
 
-  // ===== ЗАГРУЗКА ШРИФТА NUNITO (пункт 4) с fallback =====
+  // ===== ЗАГРУЗКА ШРИФТА NUNITO (пункт 4) =====
   let fonts = [];
   let fontFamily = 'Noto Sans';
   try {
     const [regular, bold] = await Promise.all([
-      fetch('https://cdn.jsdelivr.net/gh/googlefonts/nunito@main/fonts/ttf/Nunito-Regular.ttf').then((r) => r.arrayBuffer()),
-      fetch('https://cdn.jsdelivr.net/gh/googlefonts/nunito@main/fonts/ttf/Nunito-ExtraBold.ttf').then((r) => r.arrayBuffer()),
+      fetch('https://fonts.cdnfonts.com/s/15261/Nunito-Regular.ttf').then((r) => r.arrayBuffer()),
+      fetch('https://fonts.cdnfonts.com/s/15261/Nunito-ExtraBold.ttf').then((r) => r.arrayBuffer()),
     ]);
     fonts = [
       { name: 'Nunito', data: regular, weight: 400 },
