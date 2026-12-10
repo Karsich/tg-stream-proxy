@@ -13,6 +13,7 @@ module.exports = async function handler(req, res) {
   const duration = req.query.duration || '—';
   const topChatter = req.query.topChatter || '—';
   const topCount = req.query.topCount || '0';
+  const peakViewers = req.query.peakViewers || '—';
   const CAT_X = 1180, CAT_Y = 120;
 
   const fonts = await shared.loadFonts();
@@ -115,6 +116,18 @@ module.exports = async function handler(req, res) {
           ]),
           h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22, color: 'rgba(255,255,255,0.8)' } },
             topChatter + ' (' + topCount + ')'),
+        ]),
+                // Разделитель
+        h('div', { style: { width: 1, height: 30, background: '#FFB74D', opacity: 0.3 } }),
+        // Глаз + пик зрителей
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
+          h('svg', { viewBox: '0 0 24 24', width: 24, height: 24 }, [
+            h('path', { d: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z',
+              fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
+            h('circle', { cx: 12, cy: 12, r: 3, fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
+          ]),
+          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22, color: 'rgba(255,255,255,0.8)' } },
+            peakViewers),
         ]),
       ]),
     ]),
