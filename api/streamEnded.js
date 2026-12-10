@@ -9,6 +9,7 @@ module.exports = async function handler(req, res) {
   }
 
   const twitchUser = req.query.twitchUser || 'streamer';
+  const duration = req.query.duration || '—';
   const CAT_X = 1180, CAT_Y = 120; // центр котика — источник света
 
   const fonts = await shared.loadFonts();
