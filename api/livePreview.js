@@ -1,4 +1,4 @@
-module.exports = async function handler(req, res) {
+module.exports = async function handler(req, res) { 
   const { ImageResponse } = await import('@vercel/og');
   const React = await import('react');
   const h = React.createElement;
