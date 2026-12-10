@@ -1,8 +1,9 @@
+const shared = require('./shared');
+
 module.exports = async function handler(req, res) {
   const { ImageResponse } = await import('@vercel/og');
   const React = await import('react');
   const h = React.createElement;
-  const shared = await import('./shared.js'); // ← ДОБАВЛЕНО
 
   if (req.query.key !== process.env.SECRET_KEY) {
     return res.status(403).json({ error: 'Неверный ключ' });
@@ -10,7 +11,9 @@ module.exports = async function handler(req, res) {
 
   const twitchUser = req.query.twitchUser || 'streamer';
   const duration = req.query.duration || '—';
-  const CAT_X = 1180, CAT_Y = 120; // центр котика — источник света
+  const topChatter = req.query.topChatter || '—';
+  const topCount = req.query.topCount || '0';
+  const CAT_X = 1180, CAT_Y = 120;
 
   const fonts = await shared.loadFonts();
   const bricks = shared.makeBricks(h);
@@ -21,7 +24,7 @@ module.exports = async function handler(req, res) {
   }, [
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0 } }, bricks),
 
-                 // Свет: лампа едва тлеет (маленький ореол), подвал в темноте
+    // Свет: тлеющая лампа (центр) + котик-ночник (справа)
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0, zIndex: 2 } }, [
       h('defs', null, [
         h('filter', { id: 'glowBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
@@ -30,18 +33,15 @@ module.exports = async function handler(req, res) {
         h('filter', { id: 'catBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
           h('feGaussianBlur', { stdDeviation: '10' }),
         ]),
-        // Лампа — только маленький ореол вокруг себя, очень тусклый
-      h('radialGradient', { id: 'lampGlow', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 80, r: 140 }, [
-        h('stop', { offset: '0%', stopColor: '#FFD278', stopOpacity: 0.12 }),
-        h('stop', { offset: '50%', stopColor: '#FFB450', stopOpacity: 0.06 }),
-        h('stop', { offset: '100%', stopColor: '#FF963C', stopOpacity: 0 }),
-      ]),
-        // Котик — минимальный ореол
+        h('radialGradient', { id: 'lampGlow', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 80, r: 140 }, [
+          h('stop', { offset: '0%', stopColor: '#FFD278', stopOpacity: 0.12 }),
+          h('stop', { offset: '50%', stopColor: '#FFB450', stopOpacity: 0.06 }),
+          h('stop', { offset: '100%', stopColor: '#FF963C', stopOpacity: 0 }),
+        ]),
         h('radialGradient', { id: 'catGlow', gradientUnits: 'userSpaceOnUse', cx: CAT_X, cy: CAT_Y, r: 80 }, [
           h('stop', { offset: '0%', stopColor: '#FFB74D', stopOpacity: 0.08 }),
           h('stop', { offset: '100%', stopColor: '#FFB74D', stopOpacity: 0 }),
         ]),
-        // Агрессивная виньетка — углы почти чёрные
         h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 360, r: 500 }, [
           h('stop', { offset: '0%', stopColor: '#000', stopOpacity: 0 }),
           h('stop', { offset: '30%', stopColor: '#000', stopOpacity: 0.20 }),
@@ -73,7 +73,7 @@ module.exports = async function handler(req, res) {
       h('div', { style: { fontSize: 38, fontWeight: 800, letterSpacing: 4, color: '#FFB74D', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } }, '🌙 END'),
     ]),
 
-    // Котик с обводкой и свечением (по ТЗ)
+    // Котик с обводкой и свечением
     shared.makeCat(h, {
       glowBlur: 25,
       glowOpacity: 0.5,
@@ -82,7 +82,7 @@ module.exports = async function handler(req, res) {
       borderWidth: 4,
     }),
 
-        // Контент: прощание + статистика
+    // Контент: прощание + статистика
     h('div', { style: { position: 'absolute', top: 300, left: 80, width: 760, zIndex: 10,
       display: 'flex', flexDirection: 'column' } }, [
       h('div', { style: { fontSize: 84, fontWeight: 800, lineHeight: 1.08, color: '#fff',
@@ -94,47 +94,32 @@ module.exports = async function handler(req, res) {
       h('div', { style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
         color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)', marginBottom: 40 } },
         'twitch.tv/' + twitchUser),
-      
-      // Статистика: иконки + длительность + разделители
+
+      // Статистика: длительность + топ-чаттер
       h('div', { style: { display: 'flex', alignItems: 'center', gap: 40 } }, [
-        // Иконка часов + длительность
+        // Часы + длительность
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
           h('svg', { viewBox: '0 0 24 24', width: 24, height: 24 }, [
             h('circle', { cx: 12, cy: 12, r: 10, fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
             h('path', { d: 'M12 6 L12 12 L16 14', stroke: '#FFB74D', strokeWidth: 2, fill: 'none', strokeLinecap: 'round' }),
           ]),
-          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22,
-            color: 'rgba(255,255,255,0.8)' } },
-            duration),
+          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22, color: 'rgba(255,255,255,0.8)' } }, duration),
         ]),
         // Разделитель
         h('div', { style: { width: 1, height: 30, background: '#FFB74D', opacity: 0.3 } }),
-        // Иконка чата (заглушка, пока нет данных)
+        // Чат + топ-чаттер
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
           h('svg', { viewBox: '0 0 24 24', width: 24, height: 24 }, [
-            h('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', 
+            h('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
               fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
           ]),
-          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22,
-            color: 'rgba(255,255,255,0.8)' } },
-            '—'),
-        ]),
-        // Разделитель
-        h('div', { style: { width: 1, height: 30, background: '#FFB74D', opacity: 0.3 } }),
-        // Иконка короны (заглушка, пока нет данных)
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
-          h('svg', { viewBox: '0 0 24 24', width: 24, height: 24 }, [
-            h('path', { d: 'M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z', 
-              fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
-          ]),
-          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22,
-            color: 'rgba(255,255,255,0.8)' } },
-            '—'),
+          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22, color: 'rgba(255,255,255,0.8)' } },
+            topChatter + ' (' + topCount + ')'),
         ]),
       ]),
     ]),
 
-    // CTA поднята на Y=520 (bottom: 720-520-высота кнопки ≈ 140)
+    // CTA кнопка
     h('div', { style: { position: 'absolute', top: 520, right: 100, background: '#FF6B35', color: '#fff',
       padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
       letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10,
