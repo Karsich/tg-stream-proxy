@@ -46,7 +46,7 @@ module.exports = async function handler(req, res) {
         h('filter', { id: 'vigBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
           h('feGaussianBlur', { stdDeviation: '80' }),
         ]),
-        h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: CAT_X, cy: CAT_Y, r: 620 }, [
+        h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 200, r: 800 }, [
           h('stop', { offset: '0%', stopColor: '#000', stopOpacity: 0 }),
           h('stop', { offset: '30%', stopColor: '#000', stopOpacity: 0.2 }),
           h('stop', { offset: '55%', stopColor: '#000', stopOpacity: 0.6 }),
