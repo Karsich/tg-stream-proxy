@@ -20,40 +20,38 @@ module.exports = async function handler(req, res) {
   }, [
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0 } }, bricks),
 
-           // Свет: лампа — главный источник, котик — маленький ореол
+              // Свет: тлеющая лампа (тусклый) + котик (едва заметный ореол)
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0, zIndex: 2 } }, [
       h('defs', null, [
         h('filter', { id: 'glowBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
-          h('feGaussianBlur', { stdDeviation: '25' }),
+          h('feGaussianBlur', { stdDeviation: '20' }),
         ]),
         h('filter', { id: 'catBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
-          h('feGaussianBlur', { stdDeviation: '15' }),
+          h('feGaussianBlur', { stdDeviation: '12' }),
         ]),
-        // ГЛАВНЫЙ источник — тлеющая лампа, широкий мягкий ореол по центру
-        h('radialGradient', { id: 'lampGlow', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 170, r: 520 }, [
-          h('stop', { offset: '0%', stopColor: '#FFD278', stopOpacity: 0.38 }),
-          h('stop', { offset: '35%', stopColor: '#FFB450', stopOpacity: 0.20 }),
-          h('stop', { offset: '70%', stopColor: '#FF963C', stopOpacity: 0.08 }),
+        // Тлеющая лампа — тусклый свет, небольшой радиус
+        h('radialGradient', { id: 'lampGlow', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 170, r: 320 }, [
+          h('stop', { offset: '0%', stopColor: '#FFD278', stopOpacity: 0.18 }),
+          h('stop', { offset: '40%', stopColor: '#FFB450', stopOpacity: 0.10 }),
+          h('stop', { offset: '75%', stopColor: '#FF963C', stopOpacity: 0.04 }),
           h('stop', { offset: '100%', stopColor: '#FF963C', stopOpacity: 0 }),
         ]),
-        // Котик — только ореол вокруг себя, на несколько пикселей
-        h('radialGradient', { id: 'catGlow', gradientUnits: 'userSpaceOnUse', cx: CAT_X, cy: CAT_Y, r: 190 }, [
-          h('stop', { offset: '0%', stopColor: '#FFB74D', stopOpacity: 0.20 }),
-          h('stop', { offset: '60%', stopColor: '#FFB74D', stopOpacity: 0.06 }),
+        // Котик — только ореол вокруг себя, очень слабый
+        h('radialGradient', { id: 'catGlow', gradientUnits: 'userSpaceOnUse', cx: CAT_X, cy: CAT_Y, r: 120 }, [
+          h('stop', { offset: '0%', stopColor: '#FFB74D', stopOpacity: 0.12 }),
+          h('stop', { offset: '70%', stopColor: '#FFB74D', stopOpacity: 0.04 }),
           h('stop', { offset: '100%', stopColor: '#FFB74D', stopOpacity: 0 }),
         ]),
-        // Виньетка: центр у лампы светлый, углы тёмные, но кирпичи читались
-        h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 220, r: 820 }, [
+        // Виньетка: центр светлый, углы тёмные
+        h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 220, r: 700 }, [
           h('stop', { offset: '0%', stopColor: '#000', stopOpacity: 0 }),
-          h('stop', { offset: '45%', stopColor: '#000', stopOpacity: 0.10 }),
-          h('stop', { offset: '75%', stopColor: '#000', stopOpacity: 0.40 }),
-          h('stop', { offset: '100%', stopColor: '#000', stopOpacity: 0.68 }),
+          h('stop', { offset: '40%', stopColor: '#000', stopOpacity: 0.15 }),
+          h('stop', { offset: '70%', stopColor: '#000', stopOpacity: 0.55 }),
+          h('stop', { offset: '100%', stopColor: '#000', stopOpacity: 0.88 }),
         ]),
       ]),
-      // Сначала ореол лампы (главный), потом маленький ореол котика
       h('rect', { x: 0, y: 0, width: 1280, height: 720, fill: 'url(#lampGlow)', filter: 'url(#glowBlur)' }),
       h('rect', { x: 0, y: 0, width: 1280, height: 720, fill: 'url(#catGlow)', filter: 'url(#catBlur)' }),
-      // Виньетка поверх — но мягкая, чтобы кирпичи не провалились в чёрный
       h('rect', { x: 0, y: 0, width: 1280, height: 720, fill: 'url(#vig)', filter: 'url(#glowBlur)' }),
     ]),
 
