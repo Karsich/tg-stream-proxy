@@ -8,6 +8,10 @@ export default async function handler(req: Request) {
   const title = url.searchParams.get('title') || 'Мой стрим';
   const twitchUser = url.searchParams.get('twitchUser') || 'streamer';
 
+  // 👇 ЗАМЕНИ НА СВОИ ССЫЛКИ (как в рабочей v2)
+  const BG_URL = 'https://.../bricks.png';
+  const AVATAR_URL = 'https://.../cat.png';
+
   const fontData = await fetch(
     'https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiA.woff2'
   ).then((res) => res.arrayBuffer());
@@ -20,7 +24,9 @@ export default async function handler(req: Request) {
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          background: 'url("https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1280&q=80") center/cover',
+          backgroundImage: 'url(' + BG_URL + ')',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
           padding: '70px',
           boxSizing: 'border-box',
           fontFamily: 'Inter',
@@ -29,192 +35,115 @@ export default async function handler(req: Request) {
           overflow: 'hidden',
         }}
       >
-        {/* Затемнение фона для читаемости */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            background: 'rgba(0,0,0,0.6)',
-          }}
-        />
-
-        {/* Световой след от котика к заголовку (опционально) */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '100px',
-            right: '100px',
-            width: '700px',
-            height: '300px',
-            background: 'linear-gradient(135deg, rgba(255,183,77,0.1) 0%, transparent 60%)',
-            transform: 'rotate(-20deg)',
-            transformOrigin: 'top right',
-            clipPath: 'polygon(100% 30%, 100% 70%, 0% 0%, 0% 100%)',
-          }}
-        />
-
-        {/* Аватар котика со свечением и обводкой */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '60px',
-            right: '80px',
-            width: '140px',
-            height: '140px',
-          }}
+        {/* 5. Световой конус от котика к заголовку (SVG, имитация Screen) */}
+        <svg
+          width="1280"
+          height="720"
+          style={{ position: 'absolute', top: 0, left: 0 }}
         >
-          {/* Внешнее свечение */}
+          <polygon
+            points="1120,100 1200,180 700,420 500,220"
+            fill="#FFB74D"
+            opacity="0.09"
+          />
+        </svg>
+
+        {/* 1. Аватар: glow-слой + круг с обводкой */}
+        <div style={{ position: 'absolute', top: '40px', right: '60px', display: 'flex' }}>
+          {/* 1.2 внешнее свечение */}
           <div
             style={{
               position: 'absolute',
-              top: '-25px',
-              left: '-25px',
-              right: '-25px',
-              bottom: '-25px',
+              top: '-15px',
+              left: '-15px',
+              width: '170px',
+              height: '170px',
               background: 'radial-gradient(circle, rgba(255,183,77,0.6) 0%, transparent 70%)',
               borderRadius: '50%',
-              filter: 'blur(25px)',
             }}
           />
-          {/* Обводка */}
+          {/* сам круг + 1.1 обводка + box-shadow glow */}
           <div
             style={{
-              width: '100%',
-              height: '100%',
-              border: '4px solid #E65100',
+              width: '140px',
+              height: '140px',
               borderRadius: '50%',
+              border: '4px solid #E65100',
               background: '#FF9800',
+              boxShadow: '0 0 25px rgba(255,183,77,0.6)',
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '80px',
-              position: 'relative',
-              zIndex: 1,
-              boxShadow: '0 0 30px rgba(255,183,77,0.6)',
+              overflow: 'hidden',
             }}
           >
-            🐱
+            <img src={AVATAR_URL} width="140" height="140" style={{ objectFit: 'cover' }} />
           </div>
         </div>
 
-        {/* LIVE бейдж */}
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '60px', position: 'relative', zIndex: 1 }}>
+        {/* LIVE */}
+        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '40px' }}>
           <div
             style={{
-              width: '24px',
-              height: '24px',
-              background: '#FF0000',
+              width: '22px',
+              height: '22px',
+              background: '#ff0000',
               borderRadius: '50%',
-              marginRight: '18px',
-              boxShadow: '0 0 20px rgba(255,0,0,0.8)',
+              marginRight: '16px',
+              boxShadow: '0 0 18px rgba(255,0,0,0.7)',
             }}
           />
-          <div
-            style={{
-              fontSize: '54px',
-              fontWeight: 800,
-              letterSpacing: '6px',
-              color: '#FF4444',
-              textShadow: '0 2px 4px rgba(0,0,0,0.5)',
-            }}
-          >
+          <div style={{ fontSize: '48px', fontWeight: 800, letterSpacing: '5px', color: '#FFB74D' }}>
             LIVE
           </div>
         </div>
 
-        {/* Главный заголовок — 84px */}
+        {/* 4. Заголовок 84px */}
         <div
           style={{
             fontSize: '84px',
             fontWeight: 800,
-            marginBottom: '30px',
+            marginBottom: '20px',
             lineHeight: 1.1,
             maxWidth: '1100px',
             color: '#FFFFFF',
             textShadow: '0 2px 4px rgba(0,0,0,0.4)',
-            position: 'relative',
-            zIndex: 1,
           }}
         >
           {title}
         </div>
 
-        {/* Игра с иконкой лапки */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            fontSize: '42px',
-            color: '#FFB74D',
-            fontWeight: 600,
-            marginBottom: 'auto',
-            position: 'relative',
-            zIndex: 1,
-          }}
-        >
-          {/* SVG иконка лапки */}
-          <svg
-            width="36"
-            height="36"
-            viewBox="0 0 24 24"
-            fill="#FFB74D"
-            style={{ marginRight: '10px' }}
-          >
-            <path d="M12 2C10.9 2 10 2.9 10 4C10 5.1 10.9 6 12 6C13.1 6 14 5.1 14 4C14 2.9 13.1 2 12 2ZM7 5C5.9 5 5 5.9 5 7C5 8.1 5.9 9 7 9C8.1 9 9 8.1 9 7C9 5.9 8.1 5 7 5ZM17 5C15.9 5 15 5.9 15 7C15 8.1 15.9 9 17 9C18.1 9 19 8.1 19 7C19 5.9 18.1 5 17 5ZM12 8C9.5 8 7.2 9.2 5.8 11.1C5.3 11.8 5 12.6 5 13.5C5 16.5 8.1 19 12 19C15.9 19 19 16.5 19 13.5C19 12.6 18.7 11.8 18.2 11.1C16.8 9.2 14.5 8 12 8Z" />
+        {/* 3. Лапка (SVG) + игра */}
+        <div style={{ display: 'flex', alignItems: 'center', marginBottom: 'auto' }}>
+          <svg width="36" height="36" style={{ marginRight: '10px' }}>
+            <ellipse cx="18" cy="24" rx="11" ry="9" fill="#FFB74D" />
+            <circle cx="6" cy="13" r="4.5" fill="#FFB74D" />
+            <circle cx="14" cy="8" r="4.5" fill="#FFB74D" />
+            <circle cx="22" cy="8" r="4.5" fill="#FFB74D" />
+            <circle cx="30" cy="13" r="4.5" fill="#FFB74D" />
           </svg>
-          {game}
+          <div style={{ fontSize: '42px', color: '#FFB74D', fontWeight: 600 }}>
+            {game}
+          </div>
         </div>
 
-        {/* Низ — ник и кнопка CTA */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            position: 'relative',
-            zIndex: 1,
-          }}
-        >
-          <div style={{ fontSize: '32px', color: '#9ca3af', fontWeight: 500 }}>
+        {/* Низ: ник + кнопка CTA */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+          <div style={{ fontSize: '30px', color: '#9ca3af', fontWeight: 500 }}>
             {'twitch.tv/' + twitchUser}
           </div>
-          {/* Кнопка CTA с тенью и бликом */}
+          {/* 2. Кнопка с тенью и бликом */}
           <div
             style={{
-              position: 'relative',
-              background: 'linear-gradient(180deg, #FF8A65 0%, #FF7043 100%)',
-              padding: '16px 32px',
-              borderRadius: '12px',
-              boxShadow: '0px 6px 12px rgba(0,0,0,0.4)',
+              fontSize: '30px',
+              color: '#ffffff',
+              fontWeight: 700,
+              background: 'linear-gradient(180deg, #FF8A65 0%, #E65100 100%)',
+              border: '2px solid rgba(255,138,101,0.5)',
+              padding: '16px 34px',
+              borderRadius: '16px',
+              boxShadow: '0 6px 12px rgba(0,0,0,0.4)',
             }}
           >
-            {/* Внутренний блик */}
-            <div
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: '2px',
-                background: '#FFAB91',
-                opacity: 0.5,
-                borderRadius: '12px 12px 0 0',
-              }}
-            />
-            <div
-              style={{
-                fontSize: '30px',
-                color: '#FFFFFF',
-                fontWeight: 700,
-                position: 'relative',
-                zIndex: 1,
-              }}
-            >
-              Заходи смотреть!
-            </div>
+            Заходи смотреть!
           </div>
         </div>
       </div>
