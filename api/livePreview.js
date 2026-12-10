@@ -231,16 +231,24 @@ module.exports = async function handler(req, res) {
 
   const imageBuffer = Buffer.from(await image.arrayBuffer());
 
-  // === ОТПРАВКА В TELEGRAM ===
+    // === ОТПРАВКА В TELEGRAM ===
   const token = process.env.TELEGRAM_TOKEN;
   const chatId = process.env.CHAT_ID;
   const caption = '🔴 <b>Стрим начался!</b>\n\n🎮 ' + game + '\n📺 ' + title + '\n\n🔗 twitch.tv/' + twitchUser;
+
+  // Inline-кнопка под картинкой
+  const replyMarkup = JSON.stringify({
+    inline_keyboard: [[
+      { text: '🔗 Открыть Twitch', url: 'https://twitch.tv/' + twitchUser }
+    ]]
+  });
 
   const formData = new FormData();
   formData.append('chat_id', chatId);
   formData.append('photo', new Blob([imageBuffer], { type: 'image/png' }), 'preview.png');
   formData.append('caption', caption);
   formData.append('parse_mode', 'HTML');
+  formData.append('reply_markup', replyMarkup);  // ← ДОБАВЛЕНО
 
   try {
     const tgResponse = await fetch('https://api.telegram.org/bot' + token + '/sendPhoto', {
@@ -249,11 +257,10 @@ module.exports = async function handler(req, res) {
     });
     const tgData = await tgResponse.json();
 
-    // Возвращаем статус в браузер
     return res.status(200).json({
       ok: true,
       telegram: tgData,
-      message: 'Картинка сгенерирована и отправлена в Telegram',
+      message: 'Картинка с кнопкой отправлена в Telegram',
     });
   } catch (err) {
     return res.status(500).json({
@@ -261,5 +268,4 @@ module.exports = async function handler(req, res) {
       error: err.message,
       message: 'Картинка сгенерирована, но не отправлена в Telegram',
     });
-  }
-};
+  };
