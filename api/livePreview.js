@@ -11,7 +11,47 @@ module.exports = async function handler(req, res) {
   const title = req.query.title || 'Мой стрим';
   const twitchUser = req.query.twitchUser || 'streamer';
 
-  const titleSize = title.length <= 18 ? 84 : title.length <= 28 ? 76 : title.length <= 40 ? 68 : title.length <= 52 ? 64 : 58;
+  // --- Зоны заголовка ---
+  const ZONE_W = 760;        // px, ширина колонки под заголовок
+  const ZONE_H = 380;        // px, доступная высота (заголовок + категория + twitch)
+  const BELOW_TITLE = 95;    // px, место под категорию и twitch
+  const MAX_LINES = 4;
+  const LINE_H = 1.08;       // множитель межстрочного
+  const CHAR_W = 0.58;       // средняя ширина символа в em для Nunito ExtraBold
+
+  // Эмуляция переноса по словам (Satori не умеет измерять текст заранее)
+  function wrap(text, fs) {
+    const maxChars = Math.floor(ZONE_W / (fs * CHAR_W));
+    const words = text.split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+      const test = cur ? cur + ' ' + w : w;
+      if (test.length <= maxChars) cur = test;
+      else { if (cur) lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  // Подбор самого крупного размера, вписывающегося в зону
+  const sizes = [84, 76, 68, 64, 58, 52, 48, 44, 40];
+  let titleSize = 40;
+  let titleLines = wrap(title, 40);
+  for (const s of sizes) {
+    const lines = wrap(title, s);
+    const height = lines.length * s * LINE_H + BELOW_TITLE;
+    if (lines.length <= MAX_LINES && height <= ZONE_H) {
+      titleSize = s; titleLines = lines; break;
+    }
+  }
+
+  // Жёсткий лимит строк: если всё равно не влезает — режем и ставим «…»
+  if (titleLines.length > MAX_LINES) {
+    titleLines = titleLines.slice(0, MAX_LINES);
+    titleLines[MAX_LINES - 1] = titleLines[MAX_LINES - 1].replace(/\s+\S*$/, '') + ' …';
+  }
+
   const catSize = game.length <= 20 ? 52 : game.length <= 30 ? 44 : 36;
 
   const [f800, f700, f400] = await Promise.all([
@@ -29,53 +69,29 @@ module.exports = async function handler(req, res) {
     const off = (r % 2) * (bw / 2);
     for (let c = 0; c < cols; c++) {
       bricks.push(h('rect', {
-        x: c * (bw + gp) - off - gp,
-        y: r * (bh + gp) - gp,
-        width: bw, height: bh, rx: 2,
-        fill: pal[(r * 7 + c * 13) % 3],
+        x: c * (bw + gp) - off - gp, y: r * (bh + gp) - gp,
+        width: bw, height: bh, rx: 2, fill: pal[(r * 7 + c * 13) % 3],
       }));
     }
   }
 
   const element = h('div', {
-    style: {
-      width: '100%', height: '100%', position: 'relative', overflow: 'hidden',
-      background: '#0a0502', fontFamily: 'Nunito', color: '#fff',
-      display: 'flex', // ← ДОБАВЛЕНО
-    },
+    style: { width: '100%', height: '100%', position: 'relative', overflow: 'hidden',
+      background: '#0a0502', fontFamily: 'Nunito', color: '#fff', display: 'flex' },
   }, [
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0 } }, bricks),
+    h('div', { style: { position: 'absolute', top: 0, left: 352, width: 576, height: 504,
+      background: 'linear-gradient(180deg, rgba(255,210,120,0.4) 0%, rgba(255,180,80,0.25) 25%, rgba(255,150,60,0.12) 50%, rgba(255,120,40,0.04) 75%, rgba(0,0,0,0) 100%)',
+      clipPath: 'polygon(42% 0%, 58% 0%, 85% 100%, 15% 100%)' } }),
+    h('div', { style: { position: 'absolute', top: 58, left: 448, width: 384, height: 180,
+      background: 'radial-gradient(circle at 50% 0%, rgba(255,230,150,0.5) 0%, rgba(255,200,100,0.25) 30%, rgba(255,160,60,0.08) 60%, rgba(0,0,0,0) 100%)' } }),
+    h('div', { style: { position: 'absolute', top: 36, left: 580, width: 120, height: 120,
+      background: 'radial-gradient(circle, rgba(255,240,180,0.7) 0%, rgba(255,210,120,0.3) 20%, rgba(255,170,70,0.1) 40%, rgba(0,0,0,0) 60%)' } }),
+    h('div', { style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
+      background: 'radial-gradient(circle at 50% 15%, rgba(0,0,0,0) 10%, rgba(0,0,0,0.4) 30%, rgba(0,0,0,0.75) 55%, rgba(0,0,0,0.95) 80%, rgba(0,0,0,0.98) 100%)' } }),
 
-    h('div', {
-      style: {
-        position: 'absolute', top: 0, left: 352, width: 576, height: 504,
-        background: 'linear-gradient(180deg, rgba(255,210,120,0.4) 0%, rgba(255,180,80,0.25) 25%, rgba(255,150,60,0.12) 50%, rgba(255,120,40,0.04) 75%, rgba(0,0,0,0) 100%)',
-        clipPath: 'polygon(42% 0%, 58% 0%, 85% 100%, 15% 100%)',
-      },
-    }),
-    h('div', {
-      style: {
-        position: 'absolute', top: 58, left: 448, width: 384, height: 180,
-        background: 'radial-gradient(circle at 50% 0%, rgba(255,230,150,0.5) 0%, rgba(255,200,100,0.25) 30%, rgba(255,160,60,0.08) 60%, rgba(0,0,0,0) 100%)',
-      },
-    }),
-    h('div', {
-      style: {
-        position: 'absolute', top: 36, left: 580, width: 120, height: 120,
-        background: 'radial-gradient(circle, rgba(255,240,180,0.7) 0%, rgba(255,210,120,0.3) 20%, rgba(255,170,70,0.1) 40%, rgba(0,0,0,0) 60%)',
-      },
-    }),
-    h('div', {
-      style: {
-        position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
-        background: 'radial-gradient(circle at 50% 15%, rgba(0,0,0,0) 10%, rgba(0,0,0,0.4) 30%, rgba(0,0,0,0.75) 55%, rgba(0,0,0,0.95) 80%, rgba(0,0,0,0.98) 100%)',
-      },
-    }),
-
-    h('svg', {
-      viewBox: '0 0 200 260', width: 160, height: 200,
-      style: { position: 'absolute', top: -36, left: 560, zIndex: 8 },
-    }, [
+    h('svg', { viewBox: '0 0 200 260', width: 160, height: 200,
+      style: { position: 'absolute', top: -36, left: 560, zIndex: 8 } }, [
       h('rect', { x: 85, y: 0, width: 30, height: 12, fill: '#2a1a0a', rx: 2 }),
       h('line', { x1: 100, y1: 12, x2: 100, y2: 130, stroke: '#1a0f06', strokeWidth: 3 }),
       h('line', { x1: 100, y1: 12, x2: 100, y2: 130, stroke: '#3a2414', strokeWidth: 1.5 }),
@@ -89,25 +105,15 @@ module.exports = async function handler(req, res) {
       h('ellipse', { cx: 92, cy: 195, rx: 4, ry: 12, fill: '#fff', opacity: 0.6 }),
     ]),
 
-    h('div', {
-      style: { position: 'absolute', top: 60, left: 80, display: 'flex', alignItems: 'center', gap: 12, zIndex: 10 },
-    }, [
+    h('div', { style: { position: 'absolute', top: 60, left: 80, display: 'flex', alignItems: 'center', gap: 12, zIndex: 10 } }, [
       h('div', { style: { width: 20, height: 20, background: '#FF3B30', borderRadius: '50%', boxShadow: '0 0 8px rgba(255,59,48,0.7)' } }),
       h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: 4, color: '#FF9800', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } }, 'LIVE'),
     ]),
 
-    h('div', {
-      style: {
-        position: 'absolute', top: 48, right: 40, width: 140, height: 140, borderRadius: '50%',
-        background: 'radial-gradient(circle at 50% 40%, #ffb347 0%, #ff8c2a 70%, #e06a15 100%)',
-        border: '4px solid #c45210',
-        boxShadow: '0 0 25px rgba(255,183,77,0.6)',
-        zIndex: 10,
-        display: 'flex', // ← ДОБАВЛЕНО
-        alignItems: 'center',
-        justifyContent: 'center',
-      },
-    }, [
+    h('div', { style: { position: 'absolute', top: 48, right: 40, width: 140, height: 140, borderRadius: '50%',
+      background: 'radial-gradient(circle at 50% 40%, #ffb347 0%, #ff8c2a 70%, #e06a15 100%)',
+      border: '4px solid #c45210', boxShadow: '0 0 25px rgba(255,183,77,0.6)', zIndex: 10,
+      display: 'flex', alignItems: 'center', justifyContent: 'center' } }, [
       h('svg', { viewBox: '0 0 200 200', width: 140, height: 140 }, [
         h('path', { d: 'M55 75 L70 35 L90 65 Z', fill: '#ff8c2a', stroke: '#c45210', strokeWidth: 3, strokeLinejoin: 'round' }),
         h('path', { d: 'M145 75 L130 35 L110 65 Z', fill: '#ff8c2a', stroke: '#c45210', strokeWidth: 3, strokeLinejoin: 'round' }),
@@ -132,19 +138,14 @@ module.exports = async function handler(req, res) {
       ]),
     ]),
 
-    h('div', {
-      style: { position: 'absolute', top: 300, left: 80, width: 700, zIndex: 10, display: 'flex', flexDirection: 'column' }, // ← ДОБАВЛЕНО
-    }, [
-      h('div', {
-        style: {
-          fontSize: titleSize, fontWeight: 800, lineHeight: 1.05, color: '#fff',
-          textShadow: '0 4px 8px rgba(0,0,0,0.9)',
-          letterSpacing: -1, marginBottom: 24,
-        },
-      }, title),
-      h('div', {
-        style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: catSize, fontWeight: 700, color: '#FFB74D', textShadow: '0 3px 6px rgba(0,0,0,0.9)', marginBottom: 12 },
-      }, [
+    // --- Контент: поток сверху вниз, категория и twitch едут за заголовком ---
+    h('div', { style: { position: 'absolute', top: 280, left: 80, width: 760, zIndex: 10,
+      display: 'flex', flexDirection: 'column' } }, [
+      h('div', { style: { fontSize: titleSize, fontWeight: 800, lineHeight: LINE_H, color: '#fff',
+        textShadow: '0 4px 8px rgba(0,0,0,0.9)', letterSpacing: -1, marginBottom: 24 } },
+        titleLines.join('\n')),
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
+        fontSize: catSize, fontWeight: 700, color: '#FFB74D', textShadow: '0 3px 6px rgba(0,0,0,0.9)', marginBottom: 12 } }, [
         h('svg', { viewBox: '0 0 36 36', width: 36, height: 36, style: { flexShrink: 0 } }, [
           h('ellipse', { cx: 18, cy: 25, rx: 9, ry: 7, fill: '#FFB74D' }),
           h('ellipse', { cx: 18, cy: 27, rx: 6, ry: 3.5, fill: '#FF9800', opacity: 0.35 }),
@@ -157,18 +158,14 @@ module.exports = async function handler(req, res) {
         ]),
         h('span', null, game),
       ]),
-      h('div', {
-        style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26, color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' },
-      }, 'twitch.tv/' + twitchUser),
+      h('div', { style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
+        color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
+        'twitch.tv/' + twitchUser),
     ]),
 
-    h('div', {
-      style: {
-        position: 'absolute', bottom: 72, right: 100, background: '#FF6B35', color: '#fff',
-        padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
-        letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10,
-      },
-    }, 'Заходи смотреть!'),
+    h('div', { style: { position: 'absolute', bottom: 72, right: 100, background: '#FF6B35', color: '#fff',
+      padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
+      letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10 } }, 'Заходи смотреть!'),
   ]);
 
   const image = new ImageResponse(element, {
