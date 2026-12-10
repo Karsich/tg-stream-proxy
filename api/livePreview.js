@@ -41,6 +41,7 @@ module.exports = async function handler(req, res) {
     style: {
       width: '100%', height: '100%', position: 'relative', overflow: 'hidden',
       background: '#0a0502', fontFamily: 'Nunito', color: '#fff',
+      display: 'flex', // ← ДОБАВЛЕНО
     },
   }, [
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0 } }, bricks),
@@ -102,9 +103,12 @@ module.exports = async function handler(req, res) {
         border: '4px solid #c45210',
         boxShadow: '0 0 25px rgba(255,183,77,0.6)',
         zIndex: 10,
+        display: 'flex', // ← ДОБАВЛЕНО
+        alignItems: 'center',
+        justifyContent: 'center',
       },
     }, [
-      h('svg', { viewBox: '0 0 200 200', width: 140, height: 140, style: { position: 'absolute', top: 0, left: 0 } }, [
+      h('svg', { viewBox: '0 0 200 200', width: 140, height: 140 }, [
         h('path', { d: 'M55 75 L70 35 L90 65 Z', fill: '#ff8c2a', stroke: '#c45210', strokeWidth: 3, strokeLinejoin: 'round' }),
         h('path', { d: 'M145 75 L130 35 L110 65 Z', fill: '#ff8c2a', stroke: '#c45210', strokeWidth: 3, strokeLinejoin: 'round' }),
         h('path', { d: 'M62 70 L72 45 L85 67 Z', fill: '#ffb347' }),
@@ -129,7 +133,7 @@ module.exports = async function handler(req, res) {
     ]),
 
     h('div', {
-      style: { position: 'absolute', top: 300, left: 80, width: 700, zIndex: 10 },
+      style: { position: 'absolute', top: 300, left: 80, width: 700, zIndex: 10, display: 'flex', flexDirection: 'column' }, // ← ДОБАВЛЕНО
     }, [
       h('div', {
         style: {
