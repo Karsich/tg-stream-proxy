@@ -1,4 +1,4 @@
-module.exports = async function handler(req, res) { 
+module.exports = async function handler(req, res) {
   const { ImageResponse } = await import('@vercel/og');
   const React = await import('react');
   const h = React.createElement;
@@ -71,6 +71,7 @@ module.exports = async function handler(req, res) {
     fetch('https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDLshRTM9jo7eTWk.ttf').then(r => r.arrayBuffer()),
   ]);
 
+  // Кирпичная стена
   const bricks = [];
   const bw = 96, bh = 40, gp = 4;
   const cols = Math.ceil(1280 / (bw + gp)) + 1;
@@ -101,17 +102,39 @@ module.exports = async function handler(req, res) {
     style: { width: '100%', height: '100%', position: 'relative', overflow: 'hidden',
       background: '#0a0502', fontFamily: 'Nunito', color: '#fff', display: 'flex' },
   }, [
+    // Кирпичи
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0 } }, bricks),
-    h('div', { style: { position: 'absolute', top: 0, left: 352, width: 576, height: 504,
-      background: 'linear-gradient(180deg, rgba(255,210,120,0.4) 0%, rgba(255,180,80,0.25) 25%, rgba(255,150,60,0.12) 50%, rgba(255,120,40,0.04) 75%, rgba(0,0,0,0) 100%)',
-      clipPath: 'polygon(42% 0%, 58% 0%, 85% 100%, 15% 100%)' } }),
-    h('div', { style: { position: 'absolute', top: 58, left: 448, width: 384, height: 180,
-      background: 'radial-gradient(circle at 50% 0%, rgba(255,230,150,0.5) 0%, rgba(255,200,100,0.25) 30%, rgba(255,160,60,0.08) 60%, rgba(0,0,0,0) 100%)' } }),
-    h('div', { style: { position: 'absolute', top: 36, left: 580, width: 120, height: 120,
-      background: 'radial-gradient(circle, rgba(255,240,180,0.7) 0%, rgba(255,210,120,0.3) 20%, rgba(255,170,70,0.1) 40%, rgba(0,0,0,0) 60%)' } }),
-    h('div', { style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
-      background: 'radial-gradient(circle at 50% 15%, rgba(0,0,0,0) 10%, rgba(0,0,0,0.4) 30%, rgba(0,0,0,0.75) 55%, rgba(0,0,0,0.95) 80%, rgba(0,0,0,0.98) 100%)' } }),
 
+    // Конус света — SVG трапеция вместо clip-path
+    h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0, zIndex: 1 } }, [
+      h('defs', null, [
+        h('linearGradient', { id: 'coneGrad', x1: '0', y1: '0', x2: '0', y2: '1' }, [
+          h('stop', { offset: '0%', stopColor: '#FFD278', stopOpacity: 0.4 }),
+          h('stop', { offset: '25%', stopColor: '#FFB450', stopOpacity: 0.25 }),
+          h('stop', { offset: '50%', stopColor: '#FF963C', stopOpacity: 0.12 }),
+          h('stop', { offset: '75%', stopColor: '#FF7828', stopOpacity: 0.04 }),
+          h('stop', { offset: '100%', stopColor: '#000000', stopOpacity: 0 }),
+        ]),
+      ]),
+      // Трапеция конуса: узкая у лампы, широкая внизу
+      h('polygon', {
+        points: '610,0 670,0 1088,504 192,504',
+        fill: 'url(#coneGrad)',
+      }),
+      // Световое пятно у лампы
+      h('ellipse', { cx: 640, cy: 80, rx: 192, ry: 90, fill: 'rgba(255,230,150,0.5)' }),
+      h('ellipse', { cx: 640, cy: 80, rx: 120, ry: 60, fill: 'rgba(255,200,100,0.25)' }),
+      // Ореол лампы
+      h('circle', { cx: 640, cy: 96, r: 60, fill: 'rgba(255,240,180,0.7)' }),
+      h('circle', { cx: 640, cy: 96, r: 40, fill: 'rgba(255,210,120,0.3)' }),
+    ]),
+
+    // Виньетка — явные размеры в пикселях
+    h('div', { style: { position: 'absolute', top: 0, left: 0, width: 1280, height: 720,
+      background: 'radial-gradient(circle at 50% 15%, rgba(0,0,0,0) 10%, rgba(0,0,0,0.4) 30%, rgba(0,0,0,0.75) 55%, rgba(0,0,0,0.95) 80%, rgba(0,0,0,0.98) 100%)',
+      zIndex: 2 } }),
+
+    // Лампочка
     h('svg', { viewBox: '0 0 200 260', width: 160, height: 200,
       style: { position: 'absolute', top: -36, left: 560, zIndex: 8 } }, [
       h('rect', { x: 85, y: 0, width: 30, height: 12, fill: '#2a1a0a', rx: 2 }),
@@ -127,11 +150,13 @@ module.exports = async function handler(req, res) {
       h('ellipse', { cx: 92, cy: 195, rx: 4, ry: 12, fill: '#fff', opacity: 0.6 }),
     ]),
 
+    // LIVE
     h('div', { style: { position: 'absolute', top: 60, left: 80, display: 'flex', alignItems: 'center', gap: 12, zIndex: 10 } }, [
       h('div', { style: { width: 20, height: 20, background: '#FF3B30', borderRadius: '50%', boxShadow: '0 0 8px rgba(255,59,48,0.7)' } }),
       h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: 4, color: '#FF9800', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } }, 'LIVE'),
     ]),
 
+    // Аватар котика
     h('div', { style: { position: 'absolute', top: 48, right: 40, width: 140, height: 140, borderRadius: '50%',
       background: 'radial-gradient(circle at 50% 40%, #ffb347 0%, #ff8c2a 70%, #e06a15 100%)',
       border: '4px solid #c45210', boxShadow: '0 0 25px rgba(255,183,77,0.6)', zIndex: 10,
@@ -160,7 +185,7 @@ module.exports = async function handler(req, res) {
       ]),
     ]),
 
-    // Заголовок — БЕЗ лишней обёртки
+    // Заголовок
     h('div', { style: { position: 'absolute', top: TITLE_TOP, left: 80, width: 760, zIndex: 10,
       fontSize: titleSize, fontWeight: 800, lineHeight: LINE_H, color: '#fff',
       textShadow: '0 4px 8px rgba(0,0,0,0.9)', letterSpacing: -1 } },
