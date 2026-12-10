@@ -20,6 +20,7 @@ module.exports = async function handler(req, res) {
   const ZONE_W = 760;
   const MAX_TITLE_LINES = 2;
   const MAX_CAT_LINES = 2;
+  const LAMP_X = 640; // центр лампы = left:560 + width:160/2
 
   function wrap(text, fs) {
     const maxChars = Math.floor(ZONE_W / (fs * CHAR_W));
@@ -40,8 +41,7 @@ module.exports = async function handler(req, res) {
   let titleLines = wrap(title, 52);
   for (const s of titleSizes) {
     const lines = wrap(title, s);
-    const titleBottom = TITLE_TOP + lines.length * s * LINE_H;
-    if (lines.length <= MAX_TITLE_LINES && titleBottom <= CAT_TOP - 24) {
+    if (lines.length <= MAX_TITLE_LINES && TITLE_TOP + lines.length * s * LINE_H <= CAT_TOP - 24) {
       titleSize = s; titleLines = lines; break;
     }
   }
@@ -55,8 +55,7 @@ module.exports = async function handler(req, res) {
   let catLines = wrap(game, 22);
   for (const s of catSizes) {
     const lines = wrap(game, s);
-    const catBottom = CAT_TOP + lines.length * s * LINE_H;
-    if (lines.length <= MAX_CAT_LINES && catBottom <= TWITCH_TOP - 12) {
+    if (lines.length <= MAX_CAT_LINES && CAT_TOP + lines.length * s * LINE_H <= TWITCH_TOP - 12) {
       catSize = s; catLines = lines; break;
     }
   }
@@ -71,7 +70,6 @@ module.exports = async function handler(req, res) {
     fetch('https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDLshRTM9jo7eTWk.ttf').then(r => r.arrayBuffer()),
   ]);
 
-  // Кирпичная стена
   const bricks = [];
   const bw = 96, bh = 40, gp = 4;
   const cols = Math.ceil(1280 / (bw + gp)) + 1;
@@ -102,41 +100,43 @@ module.exports = async function handler(req, res) {
     style: { width: '100%', height: '100%', position: 'relative', overflow: 'hidden',
       background: '#0a0502', fontFamily: 'Nunito', color: '#fff', display: 'flex' },
   }, [
-    // Кирпичи
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0 } }, bricks),
 
-    // Конус света — SVG трапеция вместо clip-path
-    h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0, zIndex: 1 } }, [
+    // === СВЕТ + ВИНЬЕТКА (один SVG, координаты в пикселях) ===
+    h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0, zIndex: 2 } }, [
       h('defs', null, [
-        h('linearGradient', { id: 'coneGrad', x1: '0', y1: '0', x2: '0', y2: '1' }, [
-          h('stop', { offset: '0%', stopColor: '#FFD278', stopOpacity: 0.4 }),
-          h('stop', { offset: '25%', stopColor: '#FFB450', stopOpacity: 0.25 }),
-          h('stop', { offset: '50%', stopColor: '#FF963C', stopOpacity: 0.12 }),
-          h('stop', { offset: '75%', stopColor: '#FF7828', stopOpacity: 0.04 }),
-          h('stop', { offset: '100%', stopColor: '#000000', stopOpacity: 0 }),
+        // вертикальный градиент конуса (userSpaceOnUse = пиксели, симметрично)
+        h('linearGradient', { id: 'cone', gradientUnits: 'userSpaceOnUse', x1: LAMP_X, y1: 120, x2: LAMP_X, y2: 720 }, [
+          h('stop', { offset: '0%', stopColor: '#FFD278', stopOpacity: 0.45 }),
+          h('stop', { offset: '30%', stopColor: '#FFB450', stopOpacity: 0.28 }),
+          h('stop', { offset: '60%', stopColor: '#FF963C', stopOpacity: 0.12 }),
+          h('stop', { offset: '100%', stopColor: '#FF7828', stopOpacity: 0 }),
+        ]),
+        // радиальная виньетка: центр у лампы, края чёрные
+        h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: LAMP_X, cy: 110, r: 760 }, [
+          h('stop', { offset: '0%', stopColor: '#000', stopOpacity: 0 }),
+          h('stop', { offset: '35%', stopColor: '#000', stopOpacity: 0.15 }),
+          h('stop', { offset: '60%', stopColor: '#000', stopOpacity: 0.55 }),
+          h('stop', { offset: '85%', stopColor: '#000', stopOpacity: 0.88 }),
+          h('stop', { offset: '100%', stopColor: '#000', stopOpacity: 0.97 }),
         ]),
       ]),
-      // Трапеция конуса: узкая у лампы, широкая внизу
-      h('polygon', {
-        points: '610,0 670,0 1088,504 192,504',
-        fill: 'url(#coneGrad)',
-      }),
-      // Световое пятно у лампы
-      h('ellipse', { cx: 640, cy: 80, rx: 192, ry: 90, fill: 'rgba(255,230,150,0.5)' }),
-      h('ellipse', { cx: 640, cy: 80, rx: 120, ry: 60, fill: 'rgba(255,200,100,0.25)' }),
-      // Ореол лампы
-      h('circle', { cx: 640, cy: 96, r: 60, fill: 'rgba(255,240,180,0.7)' }),
-      h('circle', { cx: 640, cy: 96, r: 40, fill: 'rgba(255,210,120,0.3)' }),
+
+      // конус: вершина в центре лампы, симметричная трапеция
+      h('polygon', { points: `${LAMP_X - 40},120 ${LAMP_X + 40},120 ${LAMP_X + 440},720 ${LAMP_X - 440},720`, fill: 'url(#cone)' }),
+
+      // ореол + пятно у лампы (тоже по центру LAMP_X)
+      h('ellipse', { cx: LAMP_X, cy: 110, rx: 230, ry: 110, fill: 'rgba(255,210,120,0.22)' }),
+      h('circle', { cx: LAMP_X, cy: 100, r: 70, fill: 'rgba(255,235,160,0.5)' }),
+      h('circle', { cx: LAMP_X, cy: 100, r: 40, fill: 'rgba(255,245,200,0.7)' }),
+
+      // виньетка поверх света: центр прозрачный, углы тёмные
+      h('rect', { x: 0, y: 0, width: 1280, height: 720, fill: 'url(#vig)' }),
     ]),
 
-    // Виньетка — явные размеры в пикселях
-    h('div', { style: { position: 'absolute', top: 0, left: 0, width: 1280, height: 720,
-      background: 'radial-gradient(circle at 50% 15%, rgba(0,0,0,0) 10%, rgba(0,0,0,0.4) 30%, rgba(0,0,0,0.75) 55%, rgba(0,0,0,0.95) 80%, rgba(0,0,0,0.98) 100%)',
-      zIndex: 2 } }),
-
-    // Лампочка
+    // Лампочка (по центру LAMP_X: left = 640 - 80 = 560)
     h('svg', { viewBox: '0 0 200 260', width: 160, height: 200,
-      style: { position: 'absolute', top: -36, left: 560, zIndex: 8 } }, [
+      style: { position: 'absolute', top: -36, left: LAMP_X - 80, zIndex: 8 } }, [
       h('rect', { x: 85, y: 0, width: 30, height: 12, fill: '#2a1a0a', rx: 2 }),
       h('line', { x1: 100, y1: 12, x2: 100, y2: 130, stroke: '#1a0f06', strokeWidth: 3 }),
       h('line', { x1: 100, y1: 12, x2: 100, y2: 130, stroke: '#3a2414', strokeWidth: 1.5 }),
@@ -156,7 +156,7 @@ module.exports = async function handler(req, res) {
       h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: 4, color: '#FF9800', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } }, 'LIVE'),
     ]),
 
-    // Аватар котика
+    // Аватар
     h('div', { style: { position: 'absolute', top: 48, right: 40, width: 140, height: 140, borderRadius: '50%',
       background: 'radial-gradient(circle at 50% 40%, #ffb347 0%, #ff8c2a 70%, #e06a15 100%)',
       border: '4px solid #c45210', boxShadow: '0 0 25px rgba(255,183,77,0.6)', zIndex: 10,
