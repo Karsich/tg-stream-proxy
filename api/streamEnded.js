@@ -20,31 +20,37 @@ module.exports = async function handler(req, res) {
   }, [
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0 } }, bricks),
 
-    // Свечение от котика + виньетка
+        // Свет: тлеющая лампа (центр) + котик-ночник (справа)
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0, zIndex: 2 } }, [
       h('defs', null, [
-        h('filter', { id: 'softBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
-          h('feGaussianBlur', { stdDeviation: '20' }),
+        h('filter', { id: 'glowBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
+          h('feGaussianBlur', { stdDeviation: '30' }),
         ]),
         h('filter', { id: 'vigBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
-          h('feGaussianBlur', { stdDeviation: '60' }),
+          h('feGaussianBlur', { stdDeviation: '50' }),
         ]),
-        // Свечение от котика (тёплый свет справа)
-        h('radialGradient', { id: 'catGlow', gradientUnits: 'userSpaceOnUse', cx: CAT_X, cy: CAT_Y, r: 550 }, [
-          h('stop', { offset: '0%', stopColor: '#FFB74D', stopOpacity: 0.35 }),
-          h('stop', { offset: '40%', stopColor: '#FFB74D', stopOpacity: 0.15 }),
-          h('stop', { offset: '70%', stopColor: '#1A0F0A', stopOpacity: 0.5 }),
-          h('stop', { offset: '100%', stopColor: '#1A0F0A', stopOpacity: 0.8 }),
+        // ореол тлеющей лампы по центру
+        h('radialGradient', { id: 'lampGlow', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 130, r: 320 }, [
+          h('stop', { offset: '0%', stopColor: '#FFB74D', stopOpacity: 0.22 }),
+          h('stop', { offset: '45%', stopColor: '#FF963C', stopOpacity: 0.10 }),
+          h('stop', { offset: '100%', stopColor: '#FF963C', stopOpacity: 0 }),
         ]),
-        // Общая виньетка (затемнение по краям)
-        h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 360, r: 700 }, [
+        // ореол котика-ночника справа
+        h('radialGradient', { id: 'catGlow', gradientUnits: 'userSpaceOnUse', cx: CAT_X, cy: CAT_Y, r: 520 }, [
+          h('stop', { offset: '0%', stopColor: '#FFB74D', stopOpacity: 0.32 }),
+          h('stop', { offset: '40%', stopColor: '#FFB74D', stopOpacity: 0.14 }),
+          h('stop', { offset: '100%', stopColor: '#FFB74D', stopOpacity: 0 }),
+        ]),
+        // мягкая виньетка по углам
+        h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 360, r: 760 }, [
           h('stop', { offset: '0%', stopColor: '#000', stopOpacity: 0 }),
-          h('stop', { offset: '50%', stopColor: '#000', stopOpacity: 0.3 }),
-          h('stop', { offset: '80%', stopColor: '#000', stopOpacity: 0.7 }),
-          h('stop', { offset: '100%', stopColor: '#000', stopOpacity: 0.95 }),
+          h('stop', { offset: '55%', stopColor: '#000', stopOpacity: 0.15 }),
+          h('stop', { offset: '80%', stopColor: '#000', stopOpacity: 0.5 }),
+          h('stop', { offset: '100%', stopColor: '#000', stopOpacity: 0.8 }),
         ]),
       ]),
-      h('rect', { x: 0, y: 0, width: 1280, height: 720, fill: 'url(#catGlow)', filter: 'url(#vigBlur)' }),
+      h('rect', { x: 0, y: 0, width: 1280, height: 720, fill: 'url(#lampGlow)', filter: 'url(#glowBlur)' }),
+      h('rect', { x: 0, y: 0, width: 1280, height: 720, fill: 'url(#catGlow)', filter: 'url(#glowBlur)' }),
       h('rect', { x: 0, y: 0, width: 1280, height: 720, fill: 'url(#vig)', filter: 'url(#vigBlur)' }),
     ]),
 
