@@ -68,7 +68,7 @@ module.exports = async function handler(req, res) {
       h('line', { x1: 87, y1: 146, x2: 113, y2: 146, stroke: '#2a1a0a', strokeWidth: 1 }),
       h('path', { d: 'M88 155 Q88 170 78 185 Q68 200 75 220 Q82 235 100 238 Q118 235 125 220 Q132 200 122 185 Q112 170 112 155 Z', fill: '#241a12', opacity: 0.95 }),
       h('path', { d: 'M92 160 Q92 172 84 185 Q76 198 82 215 Q88 228 100 230 Q112 228 118 215 Q124 198 116 185 Q108 172 108 160 Z', fill: '#2e2016', opacity: 0.8 }),
-      h('circle', { cx: 100, cy: 195, r: 14, fill: '#ff8c2a', opacity: 0.45, filter: 'url(#softBlur)' }),
+      h('circle', { cx: 100, cy: 195, r: 10, fill: '#ff8c2a', opacity: 0.2, filter: 'url(#softBlur)' }),
       h('path', { d: 'M95 175 Q98 185 100 195 Q102 185 105 175', stroke: '#c45210', strokeWidth: 1.5, fill: 'none', strokeLinecap: 'round' }),
       h('path', { d: 'M97 180 Q100 190 103 180', stroke: '#ff8c2a', strokeWidth: 1, fill: 'none', strokeLinecap: 'round' }),
       h('ellipse', { cx: 92, cy: 195, rx: 4, ry: 12, fill: '#fff', opacity: 0.12 }),
@@ -82,7 +82,7 @@ module.exports = async function handler(req, res) {
     // Котик
     h('div', { style: { position: 'absolute', top: 48, right: 40, width: 140, height: 140, borderRadius: '50%',
       background: 'radial-gradient(circle at 50% 40%, #ffb347 0%, #ff8c2a 70%, #e06a15 100%)',
-      border: '4px solid #c45210', boxShadow: '0 0 25px rgba(255,183,77,0.6)', zIndex: 10,
+      border: '4px solid #c45210', boxShadow: '0 0 12px rgba(255,183,77,0.25)', zIndex: 10,
       display: 'flex', alignItems: 'center', justifyContent: 'center' } }, [
       h('svg', { viewBox: '0 0 200 200', width: 140, height: 140 }, [
         h('path', { d: 'M55 75 L70 35 L90 65 Z', fill: '#ff8c2a', stroke: '#c45210', strokeWidth: 3, strokeLinejoin: 'round' }),
@@ -125,7 +125,7 @@ module.exports = async function handler(req, res) {
     // CTA
     h('div', { style: { position: 'absolute', bottom: 120, right: 100, background: '#FF6B35', color: '#fff',
       padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
-      letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10 } }, 'До новых встреч!'),
+      letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10 } }, 'Подпишись на канал!'),
   ]);
 
   const image = new ImageResponse(element, {
