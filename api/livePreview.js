@@ -1,220 +1,196 @@
 module.exports = async function handler(req, res) {
-  // Динамический импорт ESM-модулей
   const { ImageResponse } = await import('@vercel/og');
   const React = await import('react');
   const h = React.createElement;
 
-  const url = new URL(req.url, `https://${req.headers.host}`);
-  const game = url.searchParams.get('game') || 'Just Chatting';
-  const title = url.searchParams.get('title') || 'Мой стрим';
-  const twitchUser = url.searchParams.get('twitchUser') || 'streamer';
+  // Защита: генератор доступен только по ключу
+  if (req.query.key !== process.env.SECRET_KEY) {
+    return res.status(403).json({ error: 'Неверный ключ' });
+  }
 
-  const fontData = await fetch(
-    'https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiA.woff2'
-  ).then((r) => r.arrayBuffer());
+  const game = req.query.game || 'Just Chatting';
+  const title = req.query.title || 'Мой стрим';
+  const twitchUser = req.query.twitchUser || 'streamer';
 
-  const element = h(
-    'div',
-    {
-      style: {
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        background: 'url("https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1280&q=80") center/cover',
-        padding: '70px',
-        boxSizing: 'border-box',
-        fontFamily: 'Inter',
-        color: 'white',
-        position: 'relative',
-        overflow: 'hidden',
-      },
+  // Авторазмеры (логика из JS дизайнера, перенесена на сервер)
+  const titleSize = title.length <= 18 ? 84 : title.length <= 28 ? 76 : title.length <= 40 ? 68 : title.length <= 52 ? 64 : 58;
+  const catSize = game.length <= 20 ? 52 : game.length <= 30 ? 44 : 36;
+
+  // Шрифт Nunito, TTF с кириллицей
+  const [f800, f700, f400] = await Promise.all([
+    fetch('https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDDsmRTM9jo7eTWk.ttf').then(r => r.arrayBuffer()),
+    fetch('https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDFwmRTM9jo7eTWk.ttf').then(r => r.arrayBuffer()),
+    fetch('https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDLshRTM9jo7eTWk.ttf').then(r => r.arrayBuffer()),
+  ]);
+
+  // Кирпичная стена (генерация, т.к. data-URI Satori не понимает)
+  const bricks = [];
+  const bw = 96, bh = 40, gp = 4;
+  const cols = Math.ceil(1280 / (bw + gp)) + 1;
+  const rows = Math.ceil(720 / (bh + gp)) + 1;
+  const pal = ['#3a2414', '#2e1a0e', '#251608'];
+  for (let r = 0; r < rows; r++) {
+    const off = (r % 2) * (bw / 2);
+    for (let c = 0; c < cols; c++) {
+      bricks.push(h('rect', {
+        x: c * (bw + gp) - off - gp,
+        y: r * (bh + gp) - gp,
+        width: bw, height: bh, rx: 2,
+        fill: pal[(r * 7 + c * 13) % 3],
+      }));
+    }
+  }
+
+  const element = h('div', {
+    style: {
+      width: '100%', height: '100%', position: 'relative', overflow: 'hidden',
+      background: '#0a0502', fontFamily: 'Nunito', color: '#fff',
     },
-    [
-      // Затемнение фона
-      h('div', {
-        style: {
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          background: 'rgba(0,0,0,0.6)',
-        },
-      }),
-      // Световой след от котика
-      h('div', {
-        style: {
-          position: 'absolute',
-          top: '100px',
-          right: '100px',
-          width: '700px',
-          height: '300px',
-          background: 'linear-gradient(135deg, rgba(255,183,77,0.1) 0%, transparent 60%)',
-          transform: 'rotate(-20deg)',
-          transformOrigin: 'top right',
-          clipPath: 'polygon(100% 30%, 100% 70%, 0% 0%, 0% 100%)',
-        },
-      }),
-      // Аватар котика со свечением и обводкой
-      h('div', {
-        style: {
-          position: 'absolute',
-          top: '60px',
-          right: '80px',
-          width: '140px',
-          height: '140px',
-        },
-      }, [
-        h('div', {
-          style: {
-            position: 'absolute',
-            top: '-25px',
-            left: '-25px',
-            right: '-25px',
-            bottom: '-25px',
-            background: 'radial-gradient(circle, rgba(255,183,77,0.6) 0%, transparent 70%)',
-            borderRadius: '50%',
-            filter: 'blur(25px)',
-          },
-        }),
-        h('div', {
-          style: {
-            width: '100%',
-            height: '100%',
-            border: '4px solid #E65100',
-            borderRadius: '50%',
-            background: '#FF9800',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '80px',
-            position: 'relative',
-            zIndex: 1,
-            boxShadow: '0 0 30px rgba(255,183,77,0.6)',
-          },
-        }, '🐱'),
+  }, [
+    // --- кирпичи ---
+    h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0 } }, bricks),
+
+    // --- световой конус от лампы (без mix-blend-mode) ---
+    h('div', {
+      style: {
+        position: 'absolute', top: 0, left: 352, width: 576, height: 504,
+        background: 'linear-gradient(180deg, rgba(255,210,120,0.4) 0%, rgba(255,180,80,0.25) 25%, rgba(255,150,60,0.12) 50%, rgba(255,120,40,0.04) 75%, rgba(0,0,0,0) 100%)',
+        clipPath: 'polygon(42% 0%, 58% 0%, 85% 100%, 15% 100%)',
+      },
+    }),
+    // --- световое пятно ---
+    h('div', {
+      style: {
+        position: 'absolute', top: 58, left: 448, width: 384, height: 180,
+        background: 'radial-gradient(circle at 50% 0%, rgba(255,230,150,0.5) 0%, rgba(255,200,100,0.25) 30%, rgba(255,160,60,0.08) 60%, rgba(0,0,0,0) 100%)',
+      },
+    }),
+    // --- ореол лампы ---
+    h('div', {
+      style: {
+        position: 'absolute', top: 36, left: 580, width: 120, height: 120,
+        background: 'radial-gradient(circle, rgba(255,240,180,0.7) 0%, rgba(255,210,120,0.3) 20%, rgba(255,170,70,0.1) 40%, rgba(0,0,0,0) 60%)',
+      },
+    }),
+    // --- виньетка ---
+    h('div', {
+      style: {
+        position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
+        background: 'radial-gradient(circle at 50% 15%, rgba(0,0,0,0) 10%, rgba(0,0,0,0.4) 30%, rgba(0,0,0,0.75) 55%, rgba(0,0,0,0.95) 80%, rgba(0,0,0,0.98) 100%)',
+      },
+    }),
+
+    // --- лампочка ---
+    h('svg', {
+      viewBox: '0 0 200 260', width: 160, height: 200,
+      style: { position: 'absolute', top: -36, left: 560, zIndex: 8 },
+    }, [
+      h('rect', { x: 85, y: 0, width: 30, height: 12, fill: '#2a1a0a', rx: 2 }),
+      h('line', { x1: 100, y1: 12, x2: 100, y2: 130, stroke: '#1a0f06', strokeWidth: 3 }),
+      h('line', { x1: 100, y1: 12, x2: 100, y2: 130, stroke: '#3a2414', strokeWidth: 1.5 }),
+      h('path', { d: 'M85 130 L115 130 L112 155 L88 155 Z', fill: '#4a3020', stroke: '#2a1a0a', strokeWidth: 1.5 }),
+      h('line', { x1: 87, y1: 138, x2: 113, y2: 138, stroke: '#2a1a0a', strokeWidth: 1 }),
+      h('line', { x1: 87, y1: 146, x2: 113, y2: 146, stroke: '#2a1a0a', strokeWidth: 1 }),
+      h('path', { d: 'M88 155 Q88 170 78 185 Q68 200 75 220 Q82 235 100 238 Q118 235 125 220 Q132 200 122 185 Q112 170 112 155 Z', fill: '#fff4d6', opacity: 0.95 }),
+      h('path', { d: 'M92 160 Q92 172 84 185 Q76 198 82 215 Q88 228 100 230 Q112 228 118 215 Q124 198 116 185 Q108 172 108 160 Z', fill: '#ffeb99', opacity: 0.8 }),
+      h('path', { d: 'M95 175 Q98 185 100 195 Q102 185 105 175', stroke: '#ff8c2a', strokeWidth: 1.5, fill: 'none', strokeLinecap: 'round' }),
+      h('path', { d: 'M97 180 Q100 190 103 180', stroke: '#ffb347', strokeWidth: 1, fill: 'none', strokeLinecap: 'round' }),
+      h('ellipse', { cx: 92, cy: 195, rx: 4, ry: 12, fill: '#fff', opacity: 0.6 }),
+    ]),
+
+    // --- LIVE ---
+    h('div', {
+      style: { position: 'absolute', top: 60, left: 80, display: 'flex', alignItems: 'center', gap: 12, zIndex: 10 },
+    }, [
+      h('div', { style: { width: 20, height: 20, background: '#FF3B30', borderRadius: '50%', boxShadow: '0 0 8px rgba(255,59,48,0.7)' } }),
+      h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: 4, color: '#FF9800', textShadow: '0 0 20px rgba(255,152,0,0.7), 0 2px 4px rgba(0,0,0,0.9)' } }, 'LIVE'),
+    ]),
+
+    // --- аватар котика ---
+    h('div', {
+      style: {
+        position: 'absolute', top: 48, right: 40, width: 140, height: 140, borderRadius: '50%',
+        background: 'radial-gradient(circle at 50% 40%, #ffb347 0%, #ff8c2a 70%, #e06a15 100%)',
+        border: '4px solid #c45210',
+        boxShadow: '0 0 25px rgba(255,183,77,0.6)',
+        zIndex: 10,
+      },
+    }, [
+      h('svg', { viewBox: '0 0 200 200', width: 140, height: 140, style: { position: 'absolute', top: 0, left: 0 } }, [
+        h('path', { d: 'M55 75 L70 35 L90 65 Z', fill: '#ff8c2a', stroke: '#c45210', strokeWidth: 3, strokeLinejoin: 'round' }),
+        h('path', { d: 'M145 75 L130 35 L110 65 Z', fill: '#ff8c2a', stroke: '#c45210', strokeWidth: 3, strokeLinejoin: 'round' }),
+        h('path', { d: 'M62 70 L72 45 L85 67 Z', fill: '#ffb347' }),
+        h('path', { d: 'M138 70 L128 45 L115 67 Z', fill: '#ffb347' }),
+        h('path', { d: 'M95 55 Q100 65 105 55', stroke: '#c45210', strokeWidth: 3, fill: 'none', strokeLinecap: 'round' }),
+        h('path', { d: 'M88 50 Q93 62 98 50', stroke: '#c45210', strokeWidth: 3, fill: 'none', strokeLinecap: 'round' }),
+        h('path', { d: 'M102 50 Q107 62 112 50', stroke: '#c45210', strokeWidth: 3, fill: 'none', strokeLinecap: 'round' }),
+        h('ellipse', { cx: 75, cy: 115, rx: 10, ry: 7, fill: '#ffb347', opacity: 0.5 }),
+        h('ellipse', { cx: 125, cy: 115, rx: 10, ry: 7, fill: '#ffb347', opacity: 0.5 }),
+        h('ellipse', { cx: 82, cy: 95, rx: 7, ry: 9, fill: '#1a0f06' }),
+        h('ellipse', { cx: 118, cy: 95, rx: 7, ry: 9, fill: '#1a0f06' }),
+        h('circle', { cx: 84, cy: 92, r: 2.5, fill: '#fff' }),
+        h('circle', { cx: 120, cy: 92, r: 2.5, fill: '#fff' }),
+        h('path', { d: 'M95 110 L105 110 L100 117 Z', fill: '#c45210' }),
+        h('path', { d: 'M100 117 Q95 123 90 121', stroke: '#1a0f06', strokeWidth: 2, fill: 'none', strokeLinecap: 'round' }),
+        h('path', { d: 'M100 117 Q105 123 110 121', stroke: '#1a0f06', strokeWidth: 2, fill: 'none', strokeLinecap: 'round' }),
+        h('line', { x1: 60, y1: 115, x2: 85, y2: 118, stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round' }),
+        h('line', { x1: 60, y1: 125, x2: 85, y2: 125, stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round' }),
+        h('line', { x1: 140, y1: 115, x2: 115, y2: 118, stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round' }),
+        h('line', { x1: 140, y1: 125, x2: 115, y2: 125, stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round' }),
       ]),
-      // LIVE бейдж
-      h('div', {
-        style: { display: 'flex', alignItems: 'center', marginBottom: '60px', position: 'relative', zIndex: 1 },
-      }, [
-        h('div', {
-          style: {
-            width: '24px',
-            height: '24px',
-            background: '#FF0000',
-            borderRadius: '50%',
-            marginRight: '18px',
-            boxShadow: '0 0 20px rgba(255,0,0,0.8)',
-          },
-        }),
-        h('div', {
-          style: {
-            fontSize: '54px',
-            fontWeight: 800,
-            letterSpacing: '6px',
-            color: '#FF4444',
-            textShadow: '0 2px 4px rgba(0,0,0,0.5)',
-          },
-        }, 'LIVE'),
-      ]),
-      // Заголовок 84px
+    ]),
+
+    // --- контент ---
+    h('div', {
+      style: { position: 'absolute', top: 300, left: 80, width: 700, zIndex: 10 },
+    }, [
       h('div', {
         style: {
-          fontSize: '84px',
-          fontWeight: 800,
-          marginBottom: '30px',
-          lineHeight: 1.1,
-          maxWidth: '1100px',
-          color: '#FFFFFF',
-          textShadow: '0 2px 4px rgba(0,0,0,0.4)',
-          position: 'relative',
-          zIndex: 1,
+          fontSize: titleSize, fontWeight: 800, lineHeight: 1.05, color: '#fff',
+          textShadow: '0 4px 0 rgba(0,0,0,0.7), 0 0 30px rgba(0,0,0,0.95), 0 0 60px rgba(255,140,40,0.5)',
+          letterSpacing: -1, marginBottom: 24,
         },
       }, title),
-      // Игра с иконкой лапки
       h('div', {
-        style: {
-          display: 'flex',
-          alignItems: 'center',
-          fontSize: '42px',
-          color: '#FFB74D',
-          fontWeight: 600,
-          marginBottom: 'auto',
-          position: 'relative',
-          zIndex: 1,
-        },
+        style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: catSize, fontWeight: 700, color: '#FFB74D', textShadow: '0 3px 0 rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.98)', marginBottom: 12 },
       }, [
-        h('svg', {
-          width: '36',
-          height: '36',
-          viewBox: '0 0 24 24',
-          fill: '#FFB74D',
-          style: { marginRight: '10px' },
-        }, [
-          h('path', {
-            d: 'M12 2C10.9 2 10 2.9 10 4C10 5.1 10.9 6 12 6C13.1 6 14 5.1 14 4C14 2.9 13.1 2 12 2ZM7 5C5.9 5 5 5.9 5 7C5 8.1 5.9 9 7 9C8.1 9 9 8.1 9 7C9 5.9 8.1 5 7 5ZM17 5C15.9 5 15 5.9 15 7C15 8.1 15.9 9 17 9C18.1 9 19 8.1 19 7C19 5.9 18.1 5 17 5ZM12 8C9.5 8 7.2 9.2 5.8 11.1C5.3 11.8 5 12.6 5 13.5C5 16.5 8.1 19 12 19C15.9 19 19 16.5 19 13.5C19 12.6 18.7 11.8 18.2 11.1C16.8 9.2 14.5 8 12 8Z',
-          }),
+        h('svg', { viewBox: '0 0 36 36', width: 36, height: 36, style: { flexShrink: 0 } }, [
+          h('ellipse', { cx: 18, cy: 25, rx: 9, ry: 7, fill: '#FFB74D' }),
+          h('ellipse', { cx: 18, cy: 27, rx: 6, ry: 3.5, fill: '#FF9800', opacity: 0.35 }),
+          h('ellipse', { cx: 8, cy: 13, rx: 3.5, ry: 4.5, fill: '#FFB74D' }),
+          h('ellipse', { cx: 18, cy: 9, rx: 3.5, ry: 4.5, fill: '#FFB74D' }),
+          h('ellipse', { cx: 28, cy: 13, rx: 3.5, ry: 4.5, fill: '#FFB74D' }),
+          h('ellipse', { cx: 8, cy: 15, rx: 2, ry: 2.5, fill: '#FF9800', opacity: 0.35 }),
+          h('ellipse', { cx: 18, cy: 11, rx: 2, ry: 2.5, fill: '#FF9800', opacity: 0.35 }),
+          h('ellipse', { cx: 28, cy: 15, rx: 2, ry: 2.5, fill: '#FF9800', opacity: 0.35 }),
         ]),
-        game,
+        h('span', null, game),
       ]),
-      // Низ — ник и кнопка CTA
       h('div', {
-        style: {
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          position: 'relative',
-          zIndex: 1,
-        },
-      }, [
-        h('div', {
-          style: { fontSize: '32px', color: '#9ca3af', fontWeight: 500 },
-        }, 'twitch.tv/' + twitchUser),
-        h('div', {
-          style: {
-            position: 'relative',
-            background: 'linear-gradient(180deg, #FF8A65 0%, #FF7043 100%)',
-            padding: '16px 32px',
-            borderRadius: '12px',
-            boxShadow: '0px 6px 12px rgba(0,0,0,0.4)',
-          },
-        }, [
-          h('div', {
-            style: {
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: '2px',
-              background: '#FFAB91',
-              opacity: 0.5,
-              borderRadius: '12px 12px 0 0',
-            },
-          }),
-          h('div', {
-            style: {
-              fontSize: '30px',
-              color: '#FFFFFF',
-              fontWeight: 700,
-              position: 'relative',
-              zIndex: 1,
-            },
-          }, 'Заходи смотреть!'),
-        ]),
-      ]),
-    ]
-  );
+        style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26, color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' },
+      }, 'twitch.tv/' + twitchUser),
+    ]),
+
+    // --- CTA (плоская, по v5) ---
+    h('div', {
+      style: {
+        position: 'absolute', bottom: 72, right: 100, background: '#FF6B35', color: '#fff',
+        padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
+        letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10,
+      },
+    }, 'Заходи смотреть!'),
+  ]);
 
   const image = new ImageResponse(element, {
-    width: 1280,
-    height: 720,
-    fonts: [{ name: 'Inter', data: fontData, weight: 400 }],
+    width: 1280, height: 720,
+    fonts: [
+      { name: 'Nunito', data: f800, weight: 800 },
+      { name: 'Nunito', data: f700, weight: 700 },
+      { name: 'Nunito', data: f400, weight: 400 },
+    ],
   });
 
-  const arrayBuffer = await image.arrayBuffer();
-  
+  const buf = await image.arrayBuffer();
   res.setHeader('Content-Type', 'image/png');
-  res.status(200).send(Buffer.from(arrayBuffer));
+  res.status(200).send(Buffer.from(buf));
 };
