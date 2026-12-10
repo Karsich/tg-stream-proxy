@@ -3,10 +3,6 @@ module.exports = async function handler(req, res) {
   const React = await import('react');
   const h = React.createElement;
 
-  if (req.query.key !== process.env.SECRET_KEY) {
-    return res.status(403).json({ error: 'Неверный ключ' });
-  }
-
   const game = req.query.game || 'Just Chatting';
   const title = req.query.title || 'Мой стрим';
   const twitchUser = req.query.twitchUser || 'streamer';
