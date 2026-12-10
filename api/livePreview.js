@@ -3,7 +3,6 @@ module.exports = async function handler(req, res) {
   const React = await import('react');
   const h = React.createElement;
 
-  // Защита: генератор доступен только по ключу
   if (req.query.key !== process.env.SECRET_KEY) {
     return res.status(403).json({ error: 'Неверный ключ' });
   }
@@ -12,18 +11,15 @@ module.exports = async function handler(req, res) {
   const title = req.query.title || 'Мой стрим';
   const twitchUser = req.query.twitchUser || 'streamer';
 
-  // Авторазмеры (логика из JS дизайнера, перенесена на сервер)
   const titleSize = title.length <= 18 ? 84 : title.length <= 28 ? 76 : title.length <= 40 ? 68 : title.length <= 52 ? 64 : 58;
   const catSize = game.length <= 20 ? 52 : game.length <= 30 ? 44 : 36;
 
-  // Шрифт Nunito, TTF с кириллицей
   const [f800, f700, f400] = await Promise.all([
     fetch('https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDDsmRTM9jo7eTWk.ttf').then(r => r.arrayBuffer()),
     fetch('https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDFwmRTM9jo7eTWk.ttf').then(r => r.arrayBuffer()),
     fetch('https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDLshRTM9jo7eTWk.ttf').then(r => r.arrayBuffer()),
   ]);
 
-  // Кирпичная стена (генерация, т.к. data-URI Satori не понимает)
   const bricks = [];
   const bw = 96, bh = 40, gp = 4;
   const cols = Math.ceil(1280 / (bw + gp)) + 1;
@@ -47,10 +43,8 @@ module.exports = async function handler(req, res) {
       background: '#0a0502', fontFamily: 'Nunito', color: '#fff',
     },
   }, [
-    // --- кирпичи ---
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0 } }, bricks),
 
-    // --- световой конус от лампы (без mix-blend-mode) ---
     h('div', {
       style: {
         position: 'absolute', top: 0, left: 352, width: 576, height: 504,
@@ -58,21 +52,18 @@ module.exports = async function handler(req, res) {
         clipPath: 'polygon(42% 0%, 58% 0%, 85% 100%, 15% 100%)',
       },
     }),
-    // --- световое пятно ---
     h('div', {
       style: {
         position: 'absolute', top: 58, left: 448, width: 384, height: 180,
         background: 'radial-gradient(circle at 50% 0%, rgba(255,230,150,0.5) 0%, rgba(255,200,100,0.25) 30%, rgba(255,160,60,0.08) 60%, rgba(0,0,0,0) 100%)',
       },
     }),
-    // --- ореол лампы ---
     h('div', {
       style: {
         position: 'absolute', top: 36, left: 580, width: 120, height: 120,
         background: 'radial-gradient(circle, rgba(255,240,180,0.7) 0%, rgba(255,210,120,0.3) 20%, rgba(255,170,70,0.1) 40%, rgba(0,0,0,0) 60%)',
       },
     }),
-    // --- виньетка ---
     h('div', {
       style: {
         position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
@@ -80,7 +71,6 @@ module.exports = async function handler(req, res) {
       },
     }),
 
-    // --- лампочка ---
     h('svg', {
       viewBox: '0 0 200 260', width: 160, height: 200,
       style: { position: 'absolute', top: -36, left: 560, zIndex: 8 },
@@ -98,15 +88,13 @@ module.exports = async function handler(req, res) {
       h('ellipse', { cx: 92, cy: 195, rx: 4, ry: 12, fill: '#fff', opacity: 0.6 }),
     ]),
 
-    // --- LIVE ---
     h('div', {
       style: { position: 'absolute', top: 60, left: 80, display: 'flex', alignItems: 'center', gap: 12, zIndex: 10 },
     }, [
       h('div', { style: { width: 20, height: 20, background: '#FF3B30', borderRadius: '50%', boxShadow: '0 0 8px rgba(255,59,48,0.7)' } }),
-      h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: 4, color: '#FF9800', textShadow: '0 0 20px rgba(255,152,0,0.7), 0 2px 4px rgba(0,0,0,0.9)' } }, 'LIVE'),
+      h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: 4, color: '#FF9800', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } }, 'LIVE'),
     ]),
 
-    // --- аватар котика ---
     h('div', {
       style: {
         position: 'absolute', top: 48, right: 40, width: 140, height: 140, borderRadius: '50%',
@@ -140,19 +128,18 @@ module.exports = async function handler(req, res) {
       ]),
     ]),
 
-    // --- контент ---
     h('div', {
       style: { position: 'absolute', top: 300, left: 80, width: 700, zIndex: 10 },
     }, [
       h('div', {
         style: {
           fontSize: titleSize, fontWeight: 800, lineHeight: 1.05, color: '#fff',
-          textShadow: '0 4px 0 rgba(0,0,0,0.7), 0 0 30px rgba(0,0,0,0.95), 0 0 60px rgba(255,140,40,0.5)',
+          textShadow: '0 4px 8px rgba(0,0,0,0.9)',
           letterSpacing: -1, marginBottom: 24,
         },
       }, title),
       h('div', {
-        style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: catSize, fontWeight: 700, color: '#FFB74D', textShadow: '0 3px 0 rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.98)', marginBottom: 12 },
+        style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: catSize, fontWeight: 700, color: '#FFB74D', textShadow: '0 3px 6px rgba(0,0,0,0.9)', marginBottom: 12 },
       }, [
         h('svg', { viewBox: '0 0 36 36', width: 36, height: 36, style: { flexShrink: 0 } }, [
           h('ellipse', { cx: 18, cy: 25, rx: 9, ry: 7, fill: '#FFB74D' }),
@@ -171,7 +158,6 @@ module.exports = async function handler(req, res) {
       }, 'twitch.tv/' + twitchUser),
     ]),
 
-    // --- CTA (плоская, по v5) ---
     h('div', {
       style: {
         position: 'absolute', bottom: 72, right: 100, background: '#FF6B35', color: '#fff',
