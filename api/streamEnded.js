@@ -81,7 +81,7 @@ module.exports = async function handler(req, res) {
       borderWidth: 4,
     }),
 
-    // Контент: прощание (по ТЗ — увеличенные размеры)
+        // Контент: прощание + статистика
     h('div', { style: { position: 'absolute', top: 300, left: 80, width: 760, zIndex: 10,
       display: 'flex', flexDirection: 'column' } }, [
       h('div', { style: { fontSize: 84, fontWeight: 800, lineHeight: 1.08, color: '#fff',
@@ -91,8 +91,46 @@ module.exports = async function handler(req, res) {
         textShadow: '0 2px 4px rgba(0,0,0,0.4)', marginBottom: 12 } },
         'До новых встреч!'),
       h('div', { style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
-        color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
+        color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)', marginBottom: 40 } },
         'twitch.tv/' + twitchUser),
+      
+      // Статистика: иконки + длительность + разделители
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: 40 } }, [
+        // Иконка часов + длительность
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
+          h('svg', { viewBox: '0 0 24 24', width: 24, height: 24 }, [
+            h('circle', { cx: 12, cy: 12, r: 10, fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
+            h('path', { d: 'M12 6 L12 12 L16 14', stroke: '#FFB74D', strokeWidth: 2, fill: 'none', strokeLinecap: 'round' }),
+          ]),
+          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22,
+            color: 'rgba(255,255,255,0.8)' } },
+            duration),
+        ]),
+        // Разделитель
+        h('div', { style: { width: 1, height: 30, background: '#FFB74D', opacity: 0.3 } }),
+        // Иконка чата (заглушка, пока нет данных)
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
+          h('svg', { viewBox: '0 0 24 24', width: 24, height: 24 }, [
+            h('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', 
+              fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
+          ]),
+          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22,
+            color: 'rgba(255,255,255,0.8)' } },
+            '—'),
+        ]),
+        // Разделитель
+        h('div', { style: { width: 1, height: 30, background: '#FFB74D', opacity: 0.3 } }),
+        // Иконка короны (заглушка, пока нет данных)
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
+          h('svg', { viewBox: '0 0 24 24', width: 24, height: 24 }, [
+            h('path', { d: 'M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z', 
+              fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
+          ]),
+          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22,
+            color: 'rgba(255,255,255,0.8)' } },
+            '—'),
+        ]),
+      ]),
     ]),
 
     // CTA поднята на Y=520 (bottom: 720-520-высота кнопки ≈ 140)
