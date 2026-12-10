@@ -30,11 +30,11 @@ module.exports = async function handler(req, res) {
           h('feGaussianBlur', { stdDeviation: '10' }),
         ]),
         // Лампа — только маленький ореол вокруг себя, очень тусклый
-        h('radialGradient', { id: 'lampGlow', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 150, r: 180 }, [
-          h('stop', { offset: '0%', stopColor: '#FFD278', stopOpacity: 0.10 }),
-          h('stop', { offset: '50%', stopColor: '#FFB450', stopOpacity: 0.05 }),
-          h('stop', { offset: '100%', stopColor: '#FF963C', stopOpacity: 0 }),
-        ]),
+      h('radialGradient', { id: 'lampGlow', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 80, r: 140 }, [
+        h('stop', { offset: '0%', stopColor: '#FFD278', stopOpacity: 0.12 }),
+        h('stop', { offset: '50%', stopColor: '#FFB450', stopOpacity: 0.06 }),
+        h('stop', { offset: '100%', stopColor: '#FF963C', stopOpacity: 0 }),
+      ]),
         // Котик — минимальный ореол
         h('radialGradient', { id: 'catGlow', gradientUnits: 'userSpaceOnUse', cx: CAT_X, cy: CAT_Y, r: 80 }, [
           h('stop', { offset: '0%', stopColor: '#FFB74D', stopOpacity: 0.08 }),
