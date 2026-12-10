@@ -11,15 +11,15 @@ module.exports = async function handler(req, res) {
   const title = req.query.title || 'Мой стрим';
   const twitchUser = req.query.twitchUser || 'streamer';
 
-  // --- Зоны заголовка ---
-  const ZONE_W = 760;        // px, ширина колонки под заголовок
-  const ZONE_H = 380;        // px, доступная высота (заголовок + категория + twitch)
-  const BELOW_TITLE = 95;    // px, место под категорию и twitch
-  const MAX_LINES = 4;
-  const LINE_H = 1.08;       // множитель межстрочного
-  const CHAR_W = 0.58;       // средняя ширина символа в em для Nunito ExtraBold
+  // --- Зоны ---
+  const ZONE_W = 760;
+  const ZONE_H = 380;
+  const BELOW_TITLE = 110; // чуть больше места под категорию (до 2 строк) + twitch
+  const MAX_TITLE_LINES = 4;
+  const MAX_CAT_LINES = 2;
+  const LINE_H = 1.08;
+  const CHAR_W = 0.58;
 
-  // Эмуляция переноса по словам (Satori не умеет измерять текст заранее)
   function wrap(text, fs) {
     const maxChars = Math.floor(ZONE_W / (fs * CHAR_W));
     const words = text.split(/\s+/).filter(Boolean);
@@ -34,25 +34,36 @@ module.exports = async function handler(req, res) {
     return lines;
   }
 
-  // Подбор самого крупного размера, вписывающегося в зону
-  const sizes = [84, 76, 68, 64, 58, 52, 48, 44, 40];
+  // --- Заголовок ---
+  const titleSizes = [84, 76, 68, 64, 58, 52, 48, 44, 40];
   let titleSize = 40;
   let titleLines = wrap(title, 40);
-  for (const s of sizes) {
+  for (const s of titleSizes) {
     const lines = wrap(title, s);
     const height = lines.length * s * LINE_H + BELOW_TITLE;
-    if (lines.length <= MAX_LINES && height <= ZONE_H) {
+    if (lines.length <= MAX_TITLE_LINES && height <= ZONE_H) {
       titleSize = s; titleLines = lines; break;
     }
   }
-
-  // Жёсткий лимит строк: если всё равно не влезает — режем и ставим «…»
-  if (titleLines.length > MAX_LINES) {
-    titleLines = titleLines.slice(0, MAX_LINES);
-    titleLines[MAX_LINES - 1] = titleLines[MAX_LINES - 1].replace(/\s+\S*$/, '') + ' …';
+  if (titleLines.length > MAX_TITLE_LINES) {
+    titleLines = titleLines.slice(0, MAX_TITLE_LINES);
+    titleLines[MAX_TITLE_LINES - 1] = titleLines[MAX_TITLE_LINES - 1].replace(/\s+\S*$/, '') + ' …';
   }
 
-  const catSize = game.length <= 20 ? 52 : game.length <= 30 ? 44 : 36;
+  // --- Категория ---
+  const catSizes = [52, 44, 36, 30, 26, 22];
+  let catSize = 22;
+  let catLines = wrap(game, 22);
+  for (const s of catSizes) {
+    const lines = wrap(game, s);
+    if (lines.length <= MAX_CAT_LINES) {
+      catSize = s; catLines = lines; break;
+    }
+  }
+  if (catLines.length > MAX_CAT_LINES) {
+    catLines = catLines.slice(0, MAX_CAT_LINES);
+    catLines[MAX_CAT_LINES - 1] = catLines[MAX_CAT_LINES - 1].replace(/\s+\S*$/, '') + ' …';
+  }
 
   const [f800, f700, f400] = await Promise.all([
     fetch('https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDDsmRTM9jo7eTWk.ttf').then(r => r.arrayBuffer()),
@@ -74,6 +85,18 @@ module.exports = async function handler(req, res) {
       }));
     }
   }
+
+  // Иконка лапки (один раз, переиспользуем)
+  const pawIcon = h('svg', { viewBox: '0 0 36 36', width: catSize, height: catSize, style: { flexShrink: 0, marginRight: 10 } }, [
+    h('ellipse', { cx: 18, cy: 25, rx: 9, ry: 7, fill: '#FFB74D' }),
+    h('ellipse', { cx: 18, cy: 27, rx: 6, ry: 3.5, fill: '#FF9800', opacity: 0.35 }),
+    h('ellipse', { cx: 8, cy: 13, rx: 3.5, ry: 4.5, fill: '#FFB74D' }),
+    h('ellipse', { cx: 18, cy: 9, rx: 3.5, ry: 4.5, fill: '#FFB74D' }),
+    h('ellipse', { cx: 28, cy: 13, rx: 3.5, ry: 4.5, fill: '#FFB74D' }),
+    h('ellipse', { cx: 8, cy: 15, rx: 2, ry: 2.5, fill: '#FF9800', opacity: 0.35 }),
+    h('ellipse', { cx: 18, cy: 11, rx: 2, ry: 2.5, fill: '#FF9800', opacity: 0.35 }),
+    h('ellipse', { cx: 28, cy: 15, rx: 2, ry: 2.5, fill: '#FF9800', opacity: 0.35 }),
+  ]);
 
   const element = h('div', {
     style: { width: '100%', height: '100%', position: 'relative', overflow: 'hidden',
@@ -138,26 +161,22 @@ module.exports = async function handler(req, res) {
       ]),
     ]),
 
-    // --- Контент: поток сверху вниз, категория и twitch едут за заголовком ---
+    // --- Контент ---
     h('div', { style: { position: 'absolute', top: 280, left: 80, width: 760, zIndex: 10,
       display: 'flex', flexDirection: 'column' } }, [
       h('div', { style: { fontSize: titleSize, fontWeight: 800, lineHeight: LINE_H, color: '#fff',
         textShadow: '0 4px 8px rgba(0,0,0,0.9)', letterSpacing: -1, marginBottom: 24 } },
         titleLines.join('\n')),
-      h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-        fontSize: catSize, fontWeight: 700, color: '#FFB74D', textShadow: '0 3px 6px rgba(0,0,0,0.9)', marginBottom: 12 } }, [
-        h('svg', { viewBox: '0 0 36 36', width: 36, height: 36, style: { flexShrink: 0 } }, [
-          h('ellipse', { cx: 18, cy: 25, rx: 9, ry: 7, fill: '#FFB74D' }),
-          h('ellipse', { cx: 18, cy: 27, rx: 6, ry: 3.5, fill: '#FF9800', opacity: 0.35 }),
-          h('ellipse', { cx: 8, cy: 13, rx: 3.5, ry: 4.5, fill: '#FFB74D' }),
-          h('ellipse', { cx: 18, cy: 9, rx: 3.5, ry: 4.5, fill: '#FFB74D' }),
-          h('ellipse', { cx: 28, cy: 13, rx: 3.5, ry: 4.5, fill: '#FFB74D' }),
-          h('ellipse', { cx: 8, cy: 15, rx: 2, ry: 2.5, fill: '#FF9800', opacity: 0.35 }),
-          h('ellipse', { cx: 18, cy: 11, rx: 2, ry: 2.5, fill: '#FF9800', opacity: 0.35 }),
-          h('ellipse', { cx: 28, cy: 15, rx: 2, ry: 2.5, fill: '#FF9800', opacity: 0.35 }),
-        ]),
-        h('span', null, game),
+
+      // Категория: иконка + текст в flex, align-items: flex-start чтобы иконка была у первой строки
+      h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 10,
+        marginBottom: 12 } }, [
+        pawIcon,
+        h('div', { style: { fontSize: catSize, fontWeight: 700, color: '#FFB74D',
+          textShadow: '0 3px 6px rgba(0,0,0,0.9)', lineHeight: LINE_H } },
+          catLines.join('\n')),
       ]),
+
       h('div', { style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
         color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
         'twitch.tv/' + twitchUser),
