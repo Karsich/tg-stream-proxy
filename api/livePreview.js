@@ -11,14 +11,16 @@ module.exports = async function handler(req, res) {
   const title = req.query.title || 'Мой стрим';
   const twitchUser = req.query.twitchUser || 'streamer';
 
-  // --- Зоны ---
-  const ZONE_W = 760;
-  const ZONE_H = 380;
-  const BELOW_TITLE = 110; // чуть больше места под категорию (до 2 строк) + twitch
-  const MAX_TITLE_LINES = 4;
-  const MAX_CAT_LINES = 2;
+  // --- Фиксированные позиции ---
+  const TITLE_TOP = 280;
+  const CAT_TOP = 480;
+  const TWITCH_TOP = 560;
+  const CTA_BOTTOM = 120;
   const LINE_H = 1.08;
   const CHAR_W = 0.58;
+  const ZONE_W = 760;
+  const MAX_TITLE_LINES = 2;
+  const MAX_CAT_LINES = 2;
 
   function wrap(text, fs) {
     const maxChars = Math.floor(ZONE_W / (fs * CHAR_W));
@@ -34,14 +36,14 @@ module.exports = async function handler(req, res) {
     return lines;
   }
 
-  // --- Заголовок ---
-  const titleSizes = [84, 76, 68, 64, 58, 52, 48, 44, 40];
-  let titleSize = 40;
-  let titleLines = wrap(title, 40);
+  // --- Заголовок: максимум 2 строки, размер подбирается ---
+  const titleSizes = [84, 80, 76, 72, 68, 64, 60, 56, 52];
+  let titleSize = 52;
+  let titleLines = wrap(title, 52);
   for (const s of titleSizes) {
     const lines = wrap(title, s);
-    const height = lines.length * s * LINE_H + BELOW_TITLE;
-    if (lines.length <= MAX_TITLE_LINES && height <= ZONE_H) {
+    const titleBottom = TITLE_TOP + lines.length * s * LINE_H;
+    if (lines.length <= MAX_TITLE_LINES && titleBottom <= CAT_TOP - 24) {
       titleSize = s; titleLines = lines; break;
     }
   }
@@ -50,13 +52,14 @@ module.exports = async function handler(req, res) {
     titleLines[MAX_TITLE_LINES - 1] = titleLines[MAX_TITLE_LINES - 1].replace(/\s+\S*$/, '') + ' …';
   }
 
-  // --- Категория ---
+  // --- Категория: максимум 2 строки, размер подбирается ---
   const catSizes = [52, 44, 36, 30, 26, 22];
   let catSize = 22;
   let catLines = wrap(game, 22);
   for (const s of catSizes) {
     const lines = wrap(game, s);
-    if (lines.length <= MAX_CAT_LINES) {
+    const catBottom = CAT_TOP + lines.length * s * LINE_H;
+    if (lines.length <= MAX_CAT_LINES && catBottom <= TWITCH_TOP - 12) {
       catSize = s; catLines = lines; break;
     }
   }
@@ -86,8 +89,7 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  // Иконка лапки (один раз, переиспользуем)
-  const pawIcon = h('svg', { viewBox: '0 0 36 36', width: catSize, height: catSize, style: { flexShrink: 0, marginRight: 10 } }, [
+  const pawIcon = h('svg', { viewBox: '0 0 36 36', width: catSize, height: catSize, style: { flexShrink: 0 } }, [
     h('ellipse', { cx: 18, cy: 25, rx: 9, ry: 7, fill: '#FFB74D' }),
     h('ellipse', { cx: 18, cy: 27, rx: 6, ry: 3.5, fill: '#FF9800', opacity: 0.35 }),
     h('ellipse', { cx: 8, cy: 13, rx: 3.5, ry: 4.5, fill: '#FFB74D' }),
@@ -128,11 +130,13 @@ module.exports = async function handler(req, res) {
       h('ellipse', { cx: 92, cy: 195, rx: 4, ry: 12, fill: '#fff', opacity: 0.6 }),
     ]),
 
+    // LIVE
     h('div', { style: { position: 'absolute', top: 60, left: 80, display: 'flex', alignItems: 'center', gap: 12, zIndex: 10 } }, [
       h('div', { style: { width: 20, height: 20, background: '#FF3B30', borderRadius: '50%', boxShadow: '0 0 8px rgba(255,59,48,0.7)' } }),
       h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: 4, color: '#FF9800', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } }, 'LIVE'),
     ]),
 
+    // Аватар котика
     h('div', { style: { position: 'absolute', top: 48, right: 40, width: 140, height: 140, borderRadius: '50%',
       background: 'radial-gradient(circle at 50% 40%, #ffb347 0%, #ff8c2a 70%, #e06a15 100%)',
       border: '4px solid #c45210', boxShadow: '0 0 25px rgba(255,183,77,0.6)', zIndex: 10,
@@ -161,28 +165,29 @@ module.exports = async function handler(req, res) {
       ]),
     ]),
 
-    // --- Контент ---
-    h('div', { style: { position: 'absolute', top: 280, left: 80, width: 760, zIndex: 10,
-      display: 'flex', flexDirection: 'column' } }, [
+    // --- Заголовок (фиксированная позиция) ---
+    h('div', { style: { position: 'absolute', top: TITLE_TOP, left: 80, width: 760, zIndex: 10 } },
       h('div', { style: { fontSize: titleSize, fontWeight: 800, lineHeight: LINE_H, color: '#fff',
-        textShadow: '0 4px 8px rgba(0,0,0,0.9)', letterSpacing: -1, marginBottom: 24 } },
-        titleLines.join('\n')),
+        textShadow: '0 4px 8px rgba(0,0,0,0.9)', letterSpacing: -1 } },
+        titleLines.join('\n'))),
 
-      // Категория: иконка + текст в flex, align-items: flex-start чтобы иконка была у первой строки
-      h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 10,
-        marginBottom: 12 } }, [
-        pawIcon,
-        h('div', { style: { fontSize: catSize, fontWeight: 700, color: '#FFB74D',
-          textShadow: '0 3px 6px rgba(0,0,0,0.9)', lineHeight: LINE_H } },
-          catLines.join('\n')),
-      ]),
-
-      h('div', { style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
-        color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
-        'twitch.tv/' + twitchUser),
+    // --- Категория (фиксированная позиция, иконка + текст в flex) ---
+    h('div', { style: { position: 'absolute', top: CAT_TOP, left: 80, width: 760, zIndex: 10,
+      display: 'flex', alignItems: 'flex-start', gap: 10 } }, [
+      pawIcon,
+      h('div', { style: { fontSize: catSize, fontWeight: 700, color: '#FFB74D',
+        textShadow: '0 3px 6px rgba(0,0,0,0.9)', lineHeight: LINE_H } },
+        catLines.join('\n')),
     ]),
 
-    h('div', { style: { position: 'absolute', bottom: 72, right: 100, background: '#FF6B35', color: '#fff',
+    // --- Twitch (фиксированная позиция) ---
+    h('div', { style: { position: 'absolute', top: TWITCH_TOP, left: 80, zIndex: 10,
+      fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
+      color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
+      'twitch.tv/' + twitchUser),
+
+    // --- CTA (сдвинут выше) ---
+    h('div', { style: { position: 'absolute', bottom: CTA_BOTTOM, right: 100, background: '#FF6B35', color: '#fff',
       padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
       letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10 } }, 'Заходи смотреть!'),
   ]);
