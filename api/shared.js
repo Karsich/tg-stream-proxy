@@ -41,9 +41,9 @@ module.exports.wrap = (text, fs, zoneW = 760, charW = 0.58) => {
 // === КИРПИЧИ (настраиваемые цвета) ===
 module.exports.makeBricks = (h, opts = {}) => {
   const {
-    base = '#3E2723',
-    highlight = '#5D4037',
-    mortar = '#1A0F0A',
+    base = '#3a2414',
+    highlight = '#2e1a0e',
+    mortar = '#251608',
     bw = 96, bh = 40, gp = 4,
   } = opts;
   const bricks = [];
