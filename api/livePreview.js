@@ -3,6 +3,11 @@ module.exports = async function handler(req, res) {
   const React = await import('react');
   const h = React.createElement;
 
+  // Проверка ключа (защита от спама в Telegram)
+  if (req.query.key !== process.env.SECRET_KEY) {
+    return res.status(403).json({ error: 'Неверный ключ' });
+  }
+
   const game = req.query.game || 'Just Chatting';
   const title = req.query.title || 'Мой стрим';
   const twitchUser = req.query.twitchUser || 'streamer';
@@ -98,23 +103,17 @@ module.exports = async function handler(req, res) {
   }, [
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0 } }, bricks),
 
-    // === СВЕТ С РАЗМЫТИЕМ ===
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0, zIndex: 2 } }, [
       h('defs', null, [
-        // SVG-фильтр для размытия
         h('filter', { id: 'blur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
           h('feGaussianBlur', { stdDeviation: '40' }),
         ]),
-        // Мягкое размытие для ореола
         h('filter', { id: 'softBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
           h('feGaussianBlur', { stdDeviation: '20' }),
         ]),
-        // Виньетка с размытием
         h('filter', { id: 'vigBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
           h('feGaussianBlur', { stdDeviation: '80' }),
         ]),
-
-        // Конус: градиент от лампы вниз
         h('linearGradient', { id: 'cone', gradientUnits: 'userSpaceOnUse', x1: LAMP_X, y1: 120, x2: LAMP_X, y2: 720 }, [
           h('stop', { offset: '0%', stopColor: '#FFD278', stopOpacity: 0.35 }),
           h('stop', { offset: '20%', stopColor: '#FFB450', stopOpacity: 0.22 }),
@@ -122,8 +121,6 @@ module.exports = async function handler(req, res) {
           h('stop', { offset: '80%', stopColor: '#FF7828', stopOpacity: 0.03 }),
           h('stop', { offset: '100%', stopColor: '#FF7828', stopOpacity: 0 }),
         ]),
-
-        // Виньетка: радиальный градиент
         h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: LAMP_X, cy: 110, r: 800 }, [
           h('stop', { offset: '0%', stopColor: '#000', stopOpacity: 0 }),
           h('stop', { offset: '25%', stopColor: '#000', stopOpacity: 0.05 }),
@@ -133,32 +130,24 @@ module.exports = async function handler(req, res) {
         ]),
       ]),
 
-      // Конус с сильным размытием (основной свет)
       h('polygon', {
         points: `${LAMP_X - 60},120 ${LAMP_X + 60},120 ${LAMP_X + 500},720 ${LAMP_X - 500},720`,
         fill: 'url(#cone)',
         filter: 'url(#blur)',
       }),
-
-      // Дополнительный слой конуса (более широкий, менее яркий)
       h('polygon', {
         points: `${LAMP_X - 100},120 ${LAMP_X + 100},120 ${LAMP_X + 600},720 ${LAMP_X - 600},720`,
         fill: 'url(#cone)',
         filter: 'url(#blur)',
         opacity: 0.4,
       }),
-
-      // Ореол у лампы (мягкое свечение)
       h('ellipse', { cx: LAMP_X, cy: 110, rx: 280, ry: 140, fill: '#FFD278', opacity: 0.15, filter: 'url(#blur)' }),
       h('ellipse', { cx: LAMP_X, cy: 110, rx: 200, ry: 100, fill: '#FFE0A0', opacity: 0.25, filter: 'url(#softBlur)' }),
       h('circle', { cx: LAMP_X, cy: 100, r: 90, fill: '#FFF0C0', opacity: 0.35, filter: 'url(#softBlur)' }),
       h('circle', { cx: LAMP_X, cy: 100, r: 50, fill: '#FFF8E0', opacity: 0.5, filter: 'url(#softBlur)' }),
-
-      // Виньетка поверх всего (с размытием для плавности)
       h('rect', { x: 0, y: 0, width: 1280, height: 720, fill: 'url(#vig)', filter: 'url(#vigBlur)' }),
     ]),
 
-    // Лампочка
     h('svg', { viewBox: '0 0 200 260', width: 160, height: 200,
       style: { position: 'absolute', top: -36, left: LAMP_X - 80, zIndex: 8 } }, [
       h('rect', { x: 85, y: 0, width: 30, height: 12, fill: '#2a1a0a', rx: 2 }),
@@ -174,13 +163,11 @@ module.exports = async function handler(req, res) {
       h('ellipse', { cx: 92, cy: 195, rx: 4, ry: 12, fill: '#fff', opacity: 0.6 }),
     ]),
 
-    // LIVE
     h('div', { style: { position: 'absolute', top: 60, left: 80, display: 'flex', alignItems: 'center', gap: 12, zIndex: 10 } }, [
       h('div', { style: { width: 20, height: 20, background: '#FF3B30', borderRadius: '50%', boxShadow: '0 0 8px rgba(255,59,48,0.7)' } }),
       h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: 4, color: '#FF9800', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } }, 'LIVE'),
     ]),
 
-    // Аватар
     h('div', { style: { position: 'absolute', top: 48, right: 40, width: 140, height: 140, borderRadius: '50%',
       background: 'radial-gradient(circle at 50% 40%, #ffb347 0%, #ff8c2a 70%, #e06a15 100%)',
       border: '4px solid #c45210', boxShadow: '0 0 25px rgba(255,183,77,0.6)', zIndex: 10,
@@ -209,13 +196,11 @@ module.exports = async function handler(req, res) {
       ]),
     ]),
 
-    // Заголовок
     h('div', { style: { position: 'absolute', top: TITLE_TOP, left: 80, width: 760, zIndex: 10,
       fontSize: titleSize, fontWeight: 800, lineHeight: LINE_H, color: '#fff',
       textShadow: '0 4px 8px rgba(0,0,0,0.9)', letterSpacing: -1 } },
       titleLines.join('\n')),
 
-    // Категория
     h('div', { style: { position: 'absolute', top: CAT_TOP, left: 80, width: 760, zIndex: 10,
       display: 'flex', alignItems: 'flex-start', gap: 10 } }, [
       pawIcon,
@@ -224,18 +209,17 @@ module.exports = async function handler(req, res) {
         catLines.join('\n')),
     ]),
 
-    // Twitch
     h('div', { style: { position: 'absolute', top: TWITCH_TOP, left: 80, zIndex: 10,
       fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
       color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
       'twitch.tv/' + twitchUser),
 
-    // CTA
     h('div', { style: { position: 'absolute', bottom: CTA_BOTTOM, right: 100, background: '#FF6B35', color: '#fff',
       padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
       letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10 } }, 'Заходи смотреть!'),
   ]);
 
+  // === ГЕНЕРАЦИЯ КАРТИНКИ ===
   const image = new ImageResponse(element, {
     width: 1280, height: 720,
     fonts: [
@@ -245,7 +229,37 @@ module.exports = async function handler(req, res) {
     ],
   });
 
-  const buf = await image.arrayBuffer();
-  res.setHeader('Content-Type', 'image/png');
-  res.status(200).send(Buffer.from(buf));
+  const imageBuffer = Buffer.from(await image.arrayBuffer());
+
+  // === ОТПРАВКА В TELEGRAM ===
+  const token = process.env.TELEGRAM_TOKEN;
+  const chatId = process.env.CHAT_ID;
+  const caption = '🔴 <b>Стрим начался!</b>\n\n🎮 ' + game + '\n📺 ' + title + '\n\n🔗 twitch.tv/' + twitchUser;
+
+  const formData = new FormData();
+  formData.append('chat_id', chatId);
+  formData.append('photo', new Blob([imageBuffer], { type: 'image/png' }), 'preview.png');
+  formData.append('caption', caption);
+  formData.append('parse_mode', 'HTML');
+
+  try {
+    const tgResponse = await fetch('https://api.telegram.org/bot' + token + '/sendPhoto', {
+      method: 'POST',
+      body: formData,
+    });
+    const tgData = await tgResponse.json();
+
+    // Возвращаем статус в браузер
+    return res.status(200).json({
+      ok: true,
+      telegram: tgData,
+      message: 'Картинка сгенерирована и отправлена в Telegram',
+    });
+  } catch (err) {
+    return res.status(500).json({
+      ok: false,
+      error: err.message,
+      message: 'Картинка сгенерирована, но не отправлена в Telegram',
+    });
+  }
 };
