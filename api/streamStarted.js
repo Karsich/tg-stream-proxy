@@ -1,9 +1,8 @@
-const shared = require('./shared');
-
 module.exports = async function handler(req, res) {
   const { ImageResponse } = await import('@vercel/og');
   const React = await import('react');
   const h = React.createElement;
+  const shared = await import('./shared.js'); // ← ДОБАВЛЕНО
 
   if (req.query.key !== process.env.SECRET_KEY) {
     return res.status(403).json({ error: 'Неверный ключ' });
