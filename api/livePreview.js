@@ -11,7 +11,6 @@ module.exports = async function handler(req, res) {
   const title = req.query.title || 'Мой стрим';
   const twitchUser = req.query.twitchUser || 'streamer';
 
-  // --- Фиксированные позиции ---
   const TITLE_TOP = 280;
   const CAT_TOP = 480;
   const TWITCH_TOP = 560;
@@ -36,7 +35,6 @@ module.exports = async function handler(req, res) {
     return lines;
   }
 
-  // --- Заголовок: максимум 2 строки, размер подбирается ---
   const titleSizes = [84, 80, 76, 72, 68, 64, 60, 56, 52];
   let titleSize = 52;
   let titleLines = wrap(title, 52);
@@ -52,7 +50,6 @@ module.exports = async function handler(req, res) {
     titleLines[MAX_TITLE_LINES - 1] = titleLines[MAX_TITLE_LINES - 1].replace(/\s+\S*$/, '') + ' …';
   }
 
-  // --- Категория: максимум 2 строки, размер подбирается ---
   const catSizes = [52, 44, 36, 30, 26, 22];
   let catSize = 22;
   let catLines = wrap(game, 22);
@@ -130,13 +127,11 @@ module.exports = async function handler(req, res) {
       h('ellipse', { cx: 92, cy: 195, rx: 4, ry: 12, fill: '#fff', opacity: 0.6 }),
     ]),
 
-    // LIVE
     h('div', { style: { position: 'absolute', top: 60, left: 80, display: 'flex', alignItems: 'center', gap: 12, zIndex: 10 } }, [
       h('div', { style: { width: 20, height: 20, background: '#FF3B30', borderRadius: '50%', boxShadow: '0 0 8px rgba(255,59,48,0.7)' } }),
       h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: 4, color: '#FF9800', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } }, 'LIVE'),
     ]),
 
-    // Аватар котика
     h('div', { style: { position: 'absolute', top: 48, right: 40, width: 140, height: 140, borderRadius: '50%',
       background: 'radial-gradient(circle at 50% 40%, #ffb347 0%, #ff8c2a 70%, #e06a15 100%)',
       border: '4px solid #c45210', boxShadow: '0 0 25px rgba(255,183,77,0.6)', zIndex: 10,
@@ -165,13 +160,13 @@ module.exports = async function handler(req, res) {
       ]),
     ]),
 
-    // --- Заголовок (фиксированная позиция) ---
-    h('div', { style: { position: 'absolute', top: TITLE_TOP, left: 80, width: 760, zIndex: 10 } },
-      h('div', { style: { fontSize: titleSize, fontWeight: 800, lineHeight: LINE_H, color: '#fff',
-        textShadow: '0 4px 8px rgba(0,0,0,0.9)', letterSpacing: -1 } },
-        titleLines.join('\n'))),
+    // Заголовок — БЕЗ лишней обёртки
+    h('div', { style: { position: 'absolute', top: TITLE_TOP, left: 80, width: 760, zIndex: 10,
+      fontSize: titleSize, fontWeight: 800, lineHeight: LINE_H, color: '#fff',
+      textShadow: '0 4px 8px rgba(0,0,0,0.9)', letterSpacing: -1 } },
+      titleLines.join('\n')),
 
-    // --- Категория (фиксированная позиция, иконка + текст в flex) ---
+    // Категория
     h('div', { style: { position: 'absolute', top: CAT_TOP, left: 80, width: 760, zIndex: 10,
       display: 'flex', alignItems: 'flex-start', gap: 10 } }, [
       pawIcon,
@@ -180,13 +175,13 @@ module.exports = async function handler(req, res) {
         catLines.join('\n')),
     ]),
 
-    // --- Twitch (фиксированная позиция) ---
+    // Twitch
     h('div', { style: { position: 'absolute', top: TWITCH_TOP, left: 80, zIndex: 10,
       fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
       color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
       'twitch.tv/' + twitchUser),
 
-    // --- CTA (сдвинут выше) ---
+    // CTA
     h('div', { style: { position: 'absolute', bottom: CTA_BOTTOM, right: 100, background: '#FF6B35', color: '#fff',
       padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
       letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10 } }, 'Заходи смотреть!'),
