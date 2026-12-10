@@ -82,7 +82,7 @@ module.exports = async function handler(req, res) {
     // Котик
     h('div', { style: { position: 'absolute', top: 48, right: 40, width: 140, height: 140, borderRadius: '50%',
       background: 'radial-gradient(circle at 50% 40%, #ffb347 0%, #ff8c2a 70%, #e06a15 100%)',
-      border: '4px solid #c45210', boxShadow: '0 0 12px rgba(255,183,77,0.25)', zIndex: 10,
+      border: '4px solid #c45210', boxShadow: '0 0 8px rgba(255,183,77,0.15)', zIndex: 10,
       display: 'flex', alignItems: 'center', justifyContent: 'center' } }, [
       h('svg', { viewBox: '0 0 200 200', width: 140, height: 140 }, [
         h('path', { d: 'M55 75 L70 35 L90 65 Z', fill: '#ff8c2a', stroke: '#c45210', strokeWidth: 3, strokeLinejoin: 'round' }),
