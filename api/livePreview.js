@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
   const ZONE_W = 760;
   const MAX_TITLE_LINES = 2;
   const MAX_CAT_LINES = 2;
-  const LAMP_X = 640; // центр лампы = left:560 + width:160/2
+  const LAMP_X = 640;
 
   function wrap(text, fs) {
     const maxChars = Math.floor(ZONE_W / (fs * CHAR_W));
@@ -102,39 +102,67 @@ module.exports = async function handler(req, res) {
   }, [
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0 } }, bricks),
 
-    // === СВЕТ + ВИНЬЕТКА (один SVG, координаты в пикселях) ===
+    // === СВЕТ С РАЗМЫТИЕМ ===
     h('svg', { width: 1280, height: 720, style: { position: 'absolute', top: 0, left: 0, zIndex: 2 } }, [
       h('defs', null, [
-        // вертикальный градиент конуса (userSpaceOnUse = пиксели, симметрично)
+        // SVG-фильтр для размытия
+        h('filter', { id: 'blur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
+          h('feGaussianBlur', { stdDeviation: '40' }),
+        ]),
+        // Мягкое размытие для ореола
+        h('filter', { id: 'softBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
+          h('feGaussianBlur', { stdDeviation: '20' }),
+        ]),
+        // Виньетка с размытием
+        h('filter', { id: 'vigBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
+          h('feGaussianBlur', { stdDeviation: '80' }),
+        ]),
+
+        // Конус: градиент от лампы вниз
         h('linearGradient', { id: 'cone', gradientUnits: 'userSpaceOnUse', x1: LAMP_X, y1: 120, x2: LAMP_X, y2: 720 }, [
-          h('stop', { offset: '0%', stopColor: '#FFD278', stopOpacity: 0.45 }),
-          h('stop', { offset: '30%', stopColor: '#FFB450', stopOpacity: 0.28 }),
-          h('stop', { offset: '60%', stopColor: '#FF963C', stopOpacity: 0.12 }),
+          h('stop', { offset: '0%', stopColor: '#FFD278', stopOpacity: 0.35 }),
+          h('stop', { offset: '20%', stopColor: '#FFB450', stopOpacity: 0.22 }),
+          h('stop', { offset: '50%', stopColor: '#FF963C', stopOpacity: 0.10 }),
+          h('stop', { offset: '80%', stopColor: '#FF7828', stopOpacity: 0.03 }),
           h('stop', { offset: '100%', stopColor: '#FF7828', stopOpacity: 0 }),
         ]),
-        // радиальная виньетка: центр у лампы, края чёрные
-        h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: LAMP_X, cy: 110, r: 760 }, [
+
+        // Виньетка: радиальный градиент
+        h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: LAMP_X, cy: 110, r: 800 }, [
           h('stop', { offset: '0%', stopColor: '#000', stopOpacity: 0 }),
-          h('stop', { offset: '35%', stopColor: '#000', stopOpacity: 0.15 }),
-          h('stop', { offset: '60%', stopColor: '#000', stopOpacity: 0.55 }),
-          h('stop', { offset: '85%', stopColor: '#000', stopOpacity: 0.88 }),
-          h('stop', { offset: '100%', stopColor: '#000', stopOpacity: 0.97 }),
+          h('stop', { offset: '25%', stopColor: '#000', stopOpacity: 0.05 }),
+          h('stop', { offset: '50%', stopColor: '#000', stopOpacity: 0.35 }),
+          h('stop', { offset: '75%', stopColor: '#000', stopOpacity: 0.75 }),
+          h('stop', { offset: '100%', stopColor: '#000', stopOpacity: 0.95 }),
         ]),
       ]),
 
-      // конус: вершина в центре лампы, симметричная трапеция
-      h('polygon', { points: `${LAMP_X - 40},120 ${LAMP_X + 40},120 ${LAMP_X + 440},720 ${LAMP_X - 440},720`, fill: 'url(#cone)' }),
+      // Конус с сильным размытием (основной свет)
+      h('polygon', {
+        points: `${LAMP_X - 60},120 ${LAMP_X + 60},120 ${LAMP_X + 500},720 ${LAMP_X - 500},720`,
+        fill: 'url(#cone)',
+        filter: 'url(#blur)',
+      }),
 
-      // ореол + пятно у лампы (тоже по центру LAMP_X)
-      h('ellipse', { cx: LAMP_X, cy: 110, rx: 230, ry: 110, fill: 'rgba(255,210,120,0.22)' }),
-      h('circle', { cx: LAMP_X, cy: 100, r: 70, fill: 'rgba(255,235,160,0.5)' }),
-      h('circle', { cx: LAMP_X, cy: 100, r: 40, fill: 'rgba(255,245,200,0.7)' }),
+      // Дополнительный слой конуса (более широкий, менее яркий)
+      h('polygon', {
+        points: `${LAMP_X - 100},120 ${LAMP_X + 100},120 ${LAMP_X + 600},720 ${LAMP_X - 600},720`,
+        fill: 'url(#cone)',
+        filter: 'url(#blur)',
+        opacity: 0.4,
+      }),
 
-      // виньетка поверх света: центр прозрачный, углы тёмные
-      h('rect', { x: 0, y: 0, width: 1280, height: 720, fill: 'url(#vig)' }),
+      // Ореол у лампы (мягкое свечение)
+      h('ellipse', { cx: LAMP_X, cy: 110, rx: 280, ry: 140, fill: '#FFD278', opacity: 0.15, filter: 'url(#blur)' }),
+      h('ellipse', { cx: LAMP_X, cy: 110, rx: 200, ry: 100, fill: '#FFE0A0', opacity: 0.25, filter: 'url(#softBlur)' }),
+      h('circle', { cx: LAMP_X, cy: 100, r: 90, fill: '#FFF0C0', opacity: 0.35, filter: 'url(#softBlur)' }),
+      h('circle', { cx: LAMP_X, cy: 100, r: 50, fill: '#FFF8E0', opacity: 0.5, filter: 'url(#softBlur)' }),
+
+      // Виньетка поверх всего (с размытием для плавности)
+      h('rect', { x: 0, y: 0, width: 1280, height: 720, fill: 'url(#vig)', filter: 'url(#vigBlur)' }),
     ]),
 
-    // Лампочка (по центру LAMP_X: left = 640 - 80 = 560)
+    // Лампочка
     h('svg', { viewBox: '0 0 200 260', width: 160, height: 200,
       style: { position: 'absolute', top: -36, left: LAMP_X - 80, zIndex: 8 } }, [
       h('rect', { x: 85, y: 0, width: 30, height: 12, fill: '#2a1a0a', rx: 2 }),
