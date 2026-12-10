@@ -44,13 +44,13 @@ module.exports = async function handler(req, res) {
           h('feGaussianBlur', { stdDeviation: '20' }),
         ]),
         h('filter', { id: 'vigBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, [
-          h('feGaussianBlur', { stdDeviation: '80' }),
+          h('feGaussianBlur', { stdDeviation: '40' }),
         ]),
-        h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 200, r: 800 }, [
-          h('stop', { offset: '0%', stopColor: '#000', stopOpacity: 0 }),
-          h('stop', { offset: '30%', stopColor: '#000', stopOpacity: 0.2 }),
-          h('stop', { offset: '55%', stopColor: '#000', stopOpacity: 0.6 }),
-          h('stop', { offset: '80%', stopColor: '#000', stopOpacity: 0.9 }),
+        h('radialGradient', { id: 'vig', gradientUnits: 'userSpaceOnUse', cx: 640, cy: 150, r: 400 }, [
+          h('stop', { offset: '0%', stopColor: '#000', stopOpacity: 0.3 }),
+          h('stop', { offset: '15%', stopColor: '#000', stopOpacity: 0.5 }),
+          h('stop', { offset: '35%', stopColor: '#000', stopOpacity: 0.75 }),
+          h('stop', { offset: '60%', stopColor: '#000', stopOpacity: 0.92 }),
           h('stop', { offset: '100%', stopColor: '#000', stopOpacity: 0.98 }),
         ]),
       ]),
