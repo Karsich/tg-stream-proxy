@@ -99,7 +99,7 @@ module.exports = async function handler(req, res) {
     }),
 
         // Контент: прощание + статистика
-    h('div', { style: { position: 'absolute', top: 220, left: 80, width: 760, zIndex: 10,
+    h('div', { style: { position: 'absolute', top: 240, left: 80, width: 760, zIndex: 10,
       display: 'flex', flexDirection: 'column' } }, [
       h('div', { style: { fontSize: 84, fontWeight: 800, lineHeight: 1.08, color: '#fff',
         textShadow: '0 2px 4px rgba(0,0,0,0.4)', letterSpacing: -1, marginBottom: 20 } },
@@ -107,9 +107,15 @@ module.exports = async function handler(req, res) {
       h('div', { style: { fontSize: 48, fontWeight: 700, color: '#FFB74D',
         textShadow: '0 2px 4px rgba(0,0,0,0.4)', marginBottom: 8 } },
         'До новых встреч!'),
-      h('div', { style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
-        color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)', marginBottom: 20 } },
-        'twitch.tv/' + twitchUser),
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 } }, [
+  h('svg', { viewBox: '0 0 24 24', width: 22, height: 22 }, [
+    h('path', { d: 'M4 2 L4 19 L8 19 L8 22 L11 22 L11 19 L14 19 L14 16 L18 16 L22 12 L22 2 Z M20 11 L17 14 L13 14 L13 17 L10 17 L10 20 L8 20 L8 4 L20 4 Z M16 7 L16 12 L18 12 L18 7 Z M12 7 L12 12 L14 12 L14 7 Z',
+      fill: 'rgba(255,255,255,0.7)' }),
+  ]),
+  h('div', { style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
+    color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
+    'twitch.tv/' + twitchUser),
+]),
 
       // Статистика: одна строка с переносом топ-чаттера
       h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } }, [
@@ -145,11 +151,11 @@ module.exports = async function handler(req, res) {
       ]),
     ]),
 
-    // CTA кнопка (опустили ниже)
-    h('div', { style: { position: 'absolute', top: 530, right: 100, background: '#FF6B35', color: '#fff',
-      padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
-      letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10,
-      border: '2px solid #E65100' } }, 'Подпишись на канал!'),
+    h('div', { style: { position: 'absolute', top: 510, right: 100, background: '#FF6B35', color: '#fff',
+  padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
+  letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10,
+  border: '2px solid #E65100',
+  boxShadow: '0 8px 24px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.4)' } }, 'Подпишись на канал!'),
   ]);
 
   const image = new ImageResponse(element, { width: 1280, height: 720, fonts });
