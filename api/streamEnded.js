@@ -96,41 +96,42 @@ module.exports = async function handler(req, res) {
         color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)', marginBottom: 40 } },
         'twitch.tv/' + twitchUser),
 
-      // Статистика: длительность + топ-чаттер
-      h('div', { style: { display: 'flex', alignItems: 'center', gap: 40 } }, [
-        // Часы + длительность
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
-          h('svg', { viewBox: '0 0 24 24', width: 24, height: 24 }, [
-            h('circle', { cx: 12, cy: 12, r: 10, fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
-            h('path', { d: 'M12 6 L12 12 L16 14', stroke: '#FFB74D', strokeWidth: 2, fill: 'none', strokeLinecap: 'round' }),
+            // Статистика: две строки для читаемости
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16, marginTop: 40 } }, [
+        // Первая строка: длительность + пик зрителей
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 40 } }, [
+          // Часы + длительность
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
+            h('svg', { viewBox: '0 0 24 24', width: 28, height: 28 }, [
+              h('circle', { cx: 12, cy: 12, r: 10, fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
+              h('path', { d: 'M12 6 L12 12 L16 14', stroke: '#FFB74D', strokeWidth: 2, fill: 'none', strokeLinecap: 'round' }),
+            ]),
+            h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)' } }, duration),
           ]),
-          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22, color: 'rgba(255,255,255,0.8)' } }, duration),
+          // Разделитель
+          h('div', { style: { width: 1, height: 30, background: '#FFB74D', opacity: 0.3 } }),
+          // Глаз + пик зрителей с подписью
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
+            h('svg', { viewBox: '0 0 24 24', width: 28, height: 28 }, [
+              h('path', { d: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z',
+                fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
+              h('circle', { cx: 12, cy: 12, r: 3, fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
+            ]),
+            h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)' } },
+              peakViewers + ' зритель' + (peakViewers !== '1' ? 'а' : '')),
+          ]),
         ]),
-        // Разделитель
-        h('div', { style: { width: 1, height: 30, background: '#FFB74D', opacity: 0.3 } }),
-        // Чат + топ-чаттер
+        // Вторая строка: топ-чаттер
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
-          h('svg', { viewBox: '0 0 24 24', width: 24, height: 24 }, [
+          h('svg', { viewBox: '0 0 24 24', width: 28, height: 28 }, [
             h('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
               fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
           ]),
-          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22, color: 'rgba(255,255,255,0.8)' } },
+          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)',
+            maxWidth: 680, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
             topChatter + ' (' + topCount + ')'),
         ]),
-                // Разделитель
-        h('div', { style: { width: 1, height: 30, background: '#FFB74D', opacity: 0.3 } }),
-        // Глаз + пик зрителей
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
-          h('svg', { viewBox: '0 0 24 24', width: 24, height: 24 }, [
-            h('path', { d: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z',
-              fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
-            h('circle', { cx: 12, cy: 12, r: 3, fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
-          ]),
-          h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 22, color: 'rgba(255,255,255,0.8)' } },
-            peakViewers),
-        ]),
       ]),
-    ]),
 
     // CTA кнопка
     h('div', { style: { position: 'absolute', top: 520, right: 100, background: '#FF6B35', color: '#fff',
