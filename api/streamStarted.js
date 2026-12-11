@@ -97,9 +97,21 @@ module.exports = async function handler(req, res) {
 
     // LIVE бейдж
     h('div', { style: { position: 'absolute', top: 60, left: 80, display: 'flex', alignItems: 'center', gap: 12, zIndex: 10 } }, [
-      h('div', { style: { width: 20, height: 20, background: '#FF3B30', borderRadius: '50%', boxShadow: '0 0 8px rgba(255,59,48,0.7)' } }),
-      h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: 4, color: '#FF9800', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } }, 'LIVE'),
-    ]),
+  h('div', { style: { position: 'relative', width: 20, height: 20 } }, [
+    // Внешнее свечение (большое, слабое) — имитирует "волну"
+    h('div', { style: { position: 'absolute', top: -8, left: -8, width: 36, height: 36,
+      borderRadius: '50%', background: 'rgba(255,59,48,0.15)' } }),
+    // Среднее свечение
+    h('div', { style: { position: 'absolute', top: -4, left: -4, width: 28, height: 28,
+      borderRadius: '50%', background: 'rgba(255,59,48,0.3)' } }),
+    // Сама точка
+    h('div', { style: { position: 'absolute', top: 0, left: 0, width: 20, height: 20,
+      background: '#FF3B30', borderRadius: '50%',
+      boxShadow: '0 0 8px rgba(255,59,48,0.8)' } }),
+  ]),
+  h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: 4, color: '#FF9800',
+    textShadow: '0 2px 4px rgba(0,0,0,0.9)' } }, 'LIVE'),
+]),
 
     shared.makeCat(h),
 
@@ -120,14 +132,21 @@ module.exports = async function handler(req, res) {
 
     // Twitch
     h('div', { style: { position: 'absolute', top: TWITCH_TOP, left: 80, zIndex: 10,
-      fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
-      color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
-      'twitch.tv/' + twitchUser),
+  display: 'flex', alignItems: 'center', gap: 8 } }, [
+  h('svg', { viewBox: '0 0 24 24', width: 22, height: 22 }, [
+    h('path', { d: 'M4 2 L4 19 L8 19 L8 22 L11 22 L11 19 L14 19 L14 16 L18 16 L22 12 L22 2 Z M20 11 L17 14 L13 14 L13 17 L10 17 L10 20 L8 20 L8 4 L20 4 Z M16 7 L16 12 L18 12 L18 7 Z M12 7 L12 12 L14 12 L14 7 Z',
+      fill: 'rgba(255,255,255,0.7)' }),
+  ]),
+  h('div', { style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
+    color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
+    'twitch.tv/' + twitchUser),
+]),
 
     // CTA
     h('div', { style: { position: 'absolute', bottom: CTA_BOTTOM, right: 100, background: '#FF6B35', color: '#fff',
-      padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
-      letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10 } }, 'Заходи смотреть!'),
+  padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
+  letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10,
+  boxShadow: '0 8px 24px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.4)' } }, 'Заходи смотреть!'),
   ]);
 
   const image = new ImageResponse(element, { width: 1280, height: 720, fonts });
