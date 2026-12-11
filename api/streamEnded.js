@@ -99,7 +99,7 @@ module.exports = async function handler(req, res) {
     }),
 
         // Контент: прощание + статистика
-    h('div', { style: { position: 'absolute', top: 260, left: 80, width: 760, zIndex: 10,
+    h('div', { style: { position: 'absolute', top: 220, left: 80, width: 760, zIndex: 10,
       display: 'flex', flexDirection: 'column' } }, [
       h('div', { style: { fontSize: 84, fontWeight: 800, lineHeight: 1.08, color: '#fff',
         textShadow: '0 2px 4px rgba(0,0,0,0.4)', letterSpacing: -1, marginBottom: 20 } },
@@ -146,7 +146,7 @@ module.exports = async function handler(req, res) {
     ]),
 
     // CTA кнопка (опустили ниже)
-    h('div', { style: { position: 'absolute', top: 560, right: 100, background: '#FF6B35', color: '#fff',
+    h('div', { style: { position: 'absolute', top: 530, right: 100, background: '#FF6B35', color: '#fff',
       padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
       letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10,
       border: '2px solid #E65100' } }, 'Подпишись на канал!'),
