@@ -12,14 +12,14 @@ module.exports = async function handler(req, res) {
   const title = req.query.title || 'Мой стрим';
   const twitchUser = req.query.twitchUser || 'streamer';
 
-  const TITLE_TOP = 280, CAT_TOP = 480, TWITCH_TOP = 560, CTA_BOTTOM = 120;
+  const TITLE_TOP = 280, CAT_TOP = 510, TWITCH_TOP = 590, CTA_BOTTOM = 120;
   const LINE_H = 1.08, LAMP_X = 640;
 
-  const titleSizes = [84, 80, 76, 72, 68, 64, 60, 56, 52, 48, 44, 40];
+  const titleSizes = [84, 80, 76, 72, 68, 64, 60, 56, 52, 48, 44, 40, 36, 32];
   let titleSize = 52, titleLines = shared.wrap(title, 52);
   for (const s of titleSizes) {
     const lines = shared.wrap(title, s);
-    if (lines.length <= 4 && TITLE_TOP + lines.length * s * LINE_H <= CAT_TOP - 24) {
+    if (lines.length <= 4 && TITLE_TOP + lines.length * s * LINE_H <= CAT_TOP - 40) {
       titleSize = s; titleLines = lines; break;
     }
   }
