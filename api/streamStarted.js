@@ -97,7 +97,7 @@ module.exports = async function handler(req, res) {
 
     // LIVE бейдж
     h('div', { style: { position: 'absolute', top: 60, left: 80, display: 'flex', alignItems: 'center', gap: 12, zIndex: 10 } }, [
-  h('div', { style: { position: 'relative', width: 20, height: 20 } }, [
+    h('div', { style: { position: 'relative', width: 20, height: 20, display: 'flex' } }, [
     // Внешнее свечение (большое, слабое) — имитирует "волну"
     h('div', { style: { position: 'absolute', top: -8, left: -8, width: 36, height: 36,
       borderRadius: '50%', background: 'rgba(255,59,48,0.15)' } }),
@@ -135,7 +135,7 @@ module.exports = async function handler(req, res) {
   display: 'flex', alignItems: 'center', gap: 8 } }, [
   h('svg', { viewBox: '0 0 24 24', width: 22, height: 22 }, [
     h('path', { d: 'M4 2 L4 19 L8 19 L8 22 L11 22 L11 19 L14 19 L14 16 L18 16 L22 12 L22 2 Z M20 11 L17 14 L13 14 L13 17 L10 17 L10 20 L8 20 L8 4 L20 4 Z M16 7 L16 12 L18 12 L18 7 Z M12 7 L12 12 L14 12 L14 7 Z',
-      fill: 'rgba(255,255,255,0.7)' }),
+            fill: '#9146FF' }),
   ]),
   h('div', { style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
     color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
