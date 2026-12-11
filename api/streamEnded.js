@@ -133,13 +133,13 @@ module.exports = async function handler(req, res) {
           ]),
         ]),
         // Вторая строка: топ-чаттер (отдельно, чтобы влез длинный ник)
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
+               h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
           h('svg', { viewBox: '0 0 24 24', width: 28, height: 28 }, [
             h('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
               fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
           ]),
           h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)',
-            maxWidth: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
+            whiteSpace: 'nowrap' } },
             topChatter + ' · ' + topCount + ' сообщ.'),
         ]),
       ]),
