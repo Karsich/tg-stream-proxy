@@ -98,21 +98,21 @@ module.exports = async function handler(req, res) {
       borderWidth: 4,
     }),
 
-    // Контент: прощание + статистика
-    h('div', { style: { position: 'absolute', top: 300, left: 80, width: 760, zIndex: 10,
+        // Контент: прощание + статистика
+    h('div', { style: { position: 'absolute', top: 260, left: 80, width: 760, zIndex: 10,
       display: 'flex', flexDirection: 'column' } }, [
       h('div', { style: { fontSize: 84, fontWeight: 800, lineHeight: 1.08, color: '#fff',
-        textShadow: '0 2px 4px rgba(0,0,0,0.4)', letterSpacing: -1, marginBottom: 24 } },
+        textShadow: '0 2px 4px rgba(0,0,0,0.4)', letterSpacing: -1, marginBottom: 20 } },
         'Спасибо за просмотр!'),
       h('div', { style: { fontSize: 48, fontWeight: 700, color: '#FFB74D',
-        textShadow: '0 2px 4px rgba(0,0,0,0.4)', marginBottom: 12 } },
+        textShadow: '0 2px 4px rgba(0,0,0,0.4)', marginBottom: 8 } },
         'До новых встреч!'),
       h('div', { style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
-        color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)', marginBottom: 40 } },
+        color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)', marginBottom: 20 } },
         'twitch.tv/' + twitchUser),
 
-      // Статистика: две строки
-      h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } }, [
+      // Статистика: одна строка с переносом топ-чаттера
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } }, [
         // Первая строка: длительность + пик зрителей
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 40 } }, [
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
@@ -132,21 +132,21 @@ module.exports = async function handler(req, res) {
             h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)' } }, peakLabel),
           ]),
         ]),
-        // Вторая строка: топ-чаттер
+        // Вторая строка: топ-чаттер (отдельно, чтобы влез длинный ник)
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
           h('svg', { viewBox: '0 0 24 24', width: 28, height: 28 }, [
             h('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
               fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
           ]),
           h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)',
-            maxWidth: 680, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
+            maxWidth: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
             topChatter + ' · ' + topCount + ' сообщ.'),
         ]),
       ]),
     ]),
 
-    // CTA кнопка
-    h('div', { style: { position: 'absolute', top: 520, right: 100, background: '#FF6B35', color: '#fff',
+    // CTA кнопка (опустили ниже)
+    h('div', { style: { position: 'absolute', top: 560, right: 100, background: '#FF6B35', color: '#fff',
       padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
       letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10,
       border: '2px solid #E65100' } }, 'Подпишись на канал!'),
