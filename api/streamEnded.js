@@ -16,7 +16,7 @@ module.exports = async function handler(req, res) {
   const peakViewersRaw = req.query.peakViewers || '—';
 
   // Склонение "зритель/зрителя/зрителей"
-  function pluralize(n, one, few, many) {
+    function pluralize(n, one, few, many) {
     n = Math.abs(parseInt(n)) % 100;
     const n1 = n % 10;
     if (n > 10 && n < 20) return many;
@@ -26,7 +26,7 @@ module.exports = async function handler(req, res) {
   }
   const peakNum = parseInt(peakViewersRaw);
   const peakLabel = !isNaN(peakNum)
-    ? peakNum + ' ' + pluralize(peakNum, 'зритель', 'зрителя', 'зрителей')
+    ? peakNum + ' ' + pluralize(peakNum, 'котёнок', 'котёнка', 'котят')
     : peakViewersRaw;
 
   const CAT_X = 1180, CAT_Y = 120;
@@ -146,7 +146,7 @@ module.exports = async function handler(req, res) {
           ]),
           h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)',
             whiteSpace: 'nowrap' } },
-            topChatter + ' · ' + topCount + ' сообщ.'),
+                        'Самый активный котёнок: ' + topChatter + ' (' + topCount + ' сообщ.)'),
         ]),
       ]),
     ]),
@@ -161,7 +161,17 @@ module.exports = async function handler(req, res) {
   const image = new ImageResponse(element, { width: 1280, height: 720, fonts });
   const imageBuffer = Buffer.from(await image.arrayBuffer());
 
-  const caption = '🌙 <b>Стрим завершён</b>\n\nСпасибо за просмотр, до новых встреч!\n\n🔗 twitch.tv/' + twitchUser;
+    // Формируем красивую подпись для топ-чаттера
+  const topChatterLine = topChatter !== '—'
+    ? '💬 Самый активный котёнок: ' + topChatter + ' (' + topCount + ' сообщ.)\n'
+    : '';
+
+  const caption = '🌙 <b>Стрим завершён</b>\n\n'
+    + 'Спасибо всем котятам, кто был с нами! 💛\n\n'
+    + '⏱ Длительность: ' + duration + '\n'
+    + '👁 Пик: ' + peakLabel + '\n'
+    + topChatterLine
+    + '\n🔗 twitch.tv/' + twitchUser;
 
   try {
     const tgData = await shared.sendToTelegram(imageBuffer, caption, twitchUser, '🔗 Мой Twitch');
