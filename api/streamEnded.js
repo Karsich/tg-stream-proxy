@@ -13,7 +13,22 @@ module.exports = async function handler(req, res) {
   const duration = req.query.duration || '—';
   const topChatter = req.query.topChatter || '—';
   const topCount = req.query.topCount || '0';
-  const peakViewers = req.query.peakViewers || '—';
+  const peakViewersRaw = req.query.peakViewers || '—';
+
+  // Склонение "зритель/зрителя/зрителей"
+  function pluralize(n, one, few, many) {
+    n = Math.abs(parseInt(n)) % 100;
+    const n1 = n % 10;
+    if (n > 10 && n < 20) return many;
+    if (n1 > 1 && n1 < 5) return few;
+    if (n1 === 1) return one;
+    return many;
+  }
+  const peakNum = parseInt(peakViewersRaw);
+  const peakLabel = !isNaN(peakNum)
+    ? peakNum + ' ' + pluralize(peakNum, 'зритель', 'зрителя', 'зрителей')
+    : peakViewersRaw;
+
   const CAT_X = 1180, CAT_Y = 120;
 
   const fonts = await shared.loadFonts();
@@ -96,11 +111,10 @@ module.exports = async function handler(req, res) {
         color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)', marginBottom: 40 } },
         'twitch.tv/' + twitchUser),
 
-            // Статистика: две строки для читаемости
-      h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16, marginTop: 40 } }, [
+      // Статистика: две строки
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } }, [
         // Первая строка: длительность + пик зрителей
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 40 } }, [
-          // Часы + длительность
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
             h('svg', { viewBox: '0 0 24 24', width: 28, height: 28 }, [
               h('circle', { cx: 12, cy: 12, r: 10, fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
@@ -108,17 +122,14 @@ module.exports = async function handler(req, res) {
             ]),
             h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)' } }, duration),
           ]),
-          // Разделитель
           h('div', { style: { width: 1, height: 30, background: '#FFB74D', opacity: 0.3 } }),
-          // Глаз + пик зрителей с подписью
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
             h('svg', { viewBox: '0 0 24 24', width: 28, height: 28 }, [
               h('path', { d: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z',
                 fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
               h('circle', { cx: 12, cy: 12, r: 3, fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
             ]),
-            h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)' } },
-              peakViewers + ' зритель' + (peakViewers !== '1' ? 'а' : '')),
+            h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)' } }, peakLabel),
           ]),
         ]),
         // Вторая строка: топ-чаттер
@@ -129,9 +140,10 @@ module.exports = async function handler(req, res) {
           ]),
           h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)',
             maxWidth: 680, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
-            topChatter + ' (' + topCount + ')'),
+            topChatter + ' · ' + topCount + ' сообщ.'),
         ]),
       ]),
+    ]),
 
     // CTA кнопка
     h('div', { style: { position: 'absolute', top: 520, right: 100, background: '#FF6B35', color: '#fff',
