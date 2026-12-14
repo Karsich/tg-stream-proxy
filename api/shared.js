@@ -1,5 +1,5 @@
 // === ОБЩИЕ УТИЛИТЫ И КОМПОНЕНТЫ ===
-
+    
 const FONT_URLS = {
   800: 'https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDDsmRTM9jo7eTWk.ttf',
   700: 'https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDFwmRTM9jo7eTWk.ttf',
