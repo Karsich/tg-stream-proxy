@@ -164,19 +164,30 @@ module.exports.makeLamp = (h, opts = {}) => {
 };
 
 // === ОТПРАВКА В TELEGRAM ===
-module.exports.sendToTelegram = async (imageBuffer, caption, twitchUser, replyMarkupText) => {
+module.exports.sendToTelegram = async (imageBuffer, caption, twitchUser, replyMarkupText, customChatId) => {
   const token = process.env.TELEGRAM_TOKEN;
-  const chatId = process.env.CHAT_ID;
-  const replyMarkup = JSON.stringify({
-    inline_keyboard: [[{ text: replyMarkupText, url: 'https://twitch.tv/' + twitchUser }]]
-  });
+  const chatId = customChatId || process.env.CHAT_ID;
+  
   const formData = new FormData();
   formData.append('chat_id', chatId);
-  formData.append('photo', new Blob([imageBuffer], { type: 'image/png' }), 'preview.png');
   formData.append('caption', caption);
   formData.append('parse_mode', 'HTML');
-  formData.append('reply_markup', replyMarkup);
-  const tgResponse = await fetch('https://api.telegram.org/bot' + token + '/sendPhoto', {
+  
+  // Если есть картинка — отправляем как фото
+  if (imageBuffer) {
+    formData.append('photo', new Blob([imageBuffer], { type: 'image/png' }), 'preview.png');
+  }
+  
+  // Если есть кнопка — добавляем
+  if (replyMarkupText) {
+    const replyMarkup = JSON.stringify({
+      inline_keyboard: [[{ text: replyMarkupText, url: 'https://twitch.tv/' + twitchUser }]]
+    });
+    formData.append('reply_markup', replyMarkup);
+  }
+  
+  const endpoint = imageBuffer ? 'sendPhoto' : 'sendMessage';
+  const tgResponse = await fetch('https://api.telegram.org/bot' + token + '/' + endpoint, {
     method: 'POST', body: formData,
   });
   return await tgResponse.json();
