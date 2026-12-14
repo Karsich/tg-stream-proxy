@@ -23,15 +23,15 @@ module.exports = async function handler(req, res) {
   const totalMessages = Object.values(chatCountsObj).reduce((sum, n) => sum + n, 0);
   const uniqueChatters = Object.keys(chatCountsObj).length;
   
-  // Топ-3 чаттера (для красоты)
+  // Топ-3 чаттера
   const top3 = Object.entries(chatCountsObj)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
     .map(([name, count]) => `${name} (${count})`)
     .join(', ');
 
-  // Склонение "зритель/зрителя/зрителей"
-    function pluralize(n, one, few, many) {
+  // Склонение "котёнок/котёнка/котят"
+  function pluralize(n, one, few, many) {
     n = Math.abs(parseInt(n)) % 100;
     const n1 = n % 10;
     if (n > 10 && n < 20) return many;
@@ -113,7 +113,7 @@ module.exports = async function handler(req, res) {
       borderWidth: 4,
     }),
 
-        // Контент: прощание + статистика
+    // Контент: прощание + статистика
     h('div', { style: { position: 'absolute', top: 240, left: 80, width: 760, zIndex: 10,
       display: 'flex', flexDirection: 'column' } }, [
       h('div', { style: { fontSize: 84, fontWeight: 800, lineHeight: 1.08, color: '#fff',
@@ -123,16 +123,16 @@ module.exports = async function handler(req, res) {
         textShadow: '0 2px 4px rgba(0,0,0,0.4)', marginBottom: 8 } },
         'До новых встреч!'),
       h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 } }, [
-  h('svg', { viewBox: '0 0 24 24', width: 22, height: 22 }, [
-    h('path', { d: 'M4 2 L4 19 L8 19 L8 22 L11 22 L11 19 L14 19 L14 16 L18 16 L22 12 L22 2 Z M20 11 L17 14 L13 14 L13 17 L10 17 L10 20 L8 20 L8 4 L20 4 Z M16 7 L16 12 L18 12 L18 7 Z M12 7 L12 12 L14 12 L14 7 Z',
+        h('svg', { viewBox: '0 0 24 24', width: 22, height: 22 }, [
+          h('path', { d: 'M4 2 L4 19 L8 19 L8 22 L11 22 L11 19 L14 19 L14 16 L18 16 L22 12 L22 2 Z M20 11 L17 14 L13 14 L13 17 L10 17 L10 20 L8 20 L8 4 L20 4 Z M16 7 L16 12 L18 12 L18 7 Z M12 7 L12 12 L14 12 L14 7 Z',
             fill: '#9146FF' }),
-  ]),
-  h('div', { style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
-    color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
-    'twitch.tv/' + twitchUser),
-]),
+        ]),
+        h('div', { style: { fontFamily: 'Nunito', fontWeight: 400, fontSize: 26,
+          color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 4px rgba(0,0,0,0.9)' } },
+          'twitch.tv/' + twitchUser),
+      ]),
 
-      // Статистика: одна строка с переносом топ-чаттера
+      // Статистика: две строки
       h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } }, [
         // Первая строка: длительность + пик зрителей
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 40 } }, [
@@ -153,33 +153,34 @@ module.exports = async function handler(req, res) {
             h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)' } }, peakLabel),
           ]),
         ]),
-        // Вторая строка: топ-чаттер (отдельно, чтобы влез длинный ник)
-               h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
+        // Вторая строка: топ-чаттер
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
           h('svg', { viewBox: '0 0 24 24', width: 28, height: 28 }, [
             h('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
               fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
           ]),
           h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)',
-  whiteSpace: 'nowrap' } },
-  topChatter !== '—' && topCount !== '0'
-    ? 'Самый активный котёнок: ' + topChatter + ' (' + topCount + ' сообщ.)'
-    : 'Самый активный котёнок: Ты! 💛'),
+            whiteSpace: 'nowrap' } },
+            topChatter !== '—' && topCount !== '0'
+              ? 'Самый активный котёнок: ' + topChatter + ' (' + topCount + ' сообщ.)'
+              : 'Самый активный котёнок: Ты! 💛'),
         ]),
       ]),
     ]),
 
+    // CTA кнопка
     h('div', { style: { position: 'absolute', top: 510, right: 100, background: '#FF6B35', color: '#fff',
-  padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
-  letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10,
-  border: '2px solid #E65100',
-  boxShadow: '0 8px 24px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.4)' } }, 'Подпишись на канал!'),
+      padding: '22px 46px', borderRadius: 14, fontSize: 34, fontWeight: 800,
+      letterSpacing: 0.5, whiteSpace: 'nowrap', zIndex: 10,
+      border: '2px solid #E65100',
+      boxShadow: '0 8px 24px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.4)' } }, 'Подпишись на канал!'),
   ]);
 
   const image = new ImageResponse(element, { width: 1280, height: 720, fonts });
   const imageBuffer = Buffer.from(await image.arrayBuffer());
 
-    // Формируем красивую подпись для топ-чаттера
-    const topChatterLine = topChatter !== '—' && topCount !== '0'
+  // Caption для канала
+  const topChatterLine = topChatter !== '—' && topCount !== '0'
     ? '💬 Самый активный котёнок: ' + topChatter + ' (' + topCount + ' сообщ.)\n'
     : '';
 
@@ -192,14 +193,8 @@ module.exports = async function handler(req, res) {
     + topChatterLine
     + '\n🔗 twitch.tv/' + twitchUser;
 
-    // === Детальная статистика для личного чата ===
-  const chatCountsObj = (() => {
-    try { return JSON.parse(chatCounts); } catch { return {}; }
-  })();
-  const totalMessages = Object.values(chatCountsObj).reduce((sum, count) => sum + count, 0);
-  const uniqueChatters = Object.keys(chatCountsObj).length;
-
-   const topChatterDetail = topChatter !== '—' && topCount !== '0'
+  // Caption для личного чата
+  const topChatterDetail = topChatter !== '—' && topCount !== '0'
     ? '🏆 Топ-чаттер: ' + topChatter + ' (' + topCount + ' сообщ.)\n'
     : '🏆 Все котята молчали — ты был самым активным! 💛\n';
 
@@ -225,10 +220,10 @@ module.exports = async function handler(req, res) {
     const personalChatId = process.env.PERSONAL_CHAT_ID;
     if (personalChatId) {
       const personalTgData = await shared.sendToTelegram(
-        null, // без картинки
+        null,
         personalCaption,
         twitchUser,
-        null, // без кнопки
+        null,
         personalChatId
       );
       return res.status(200).json({ ok: true, telegram: tgData, personal: personalTgData });
