@@ -14,21 +14,9 @@ module.exports = async function handler(req, res) {
   const topChatter = req.query.topChatter || '—';
   const topCount = req.query.topCount || '0';
   const peakViewersRaw = req.query.peakViewers || '—';
-  const chatCountsRaw = req.query.chatCounts || '{}';
-
-  // Парсим полный счётчик чата
-  let chatCountsObj = {};
-  try { chatCountsObj = JSON.parse(chatCountsRaw); } catch {}
-  
-  const totalMessages = Object.values(chatCountsObj).reduce((sum, n) => sum + n, 0);
-  const uniqueChatters = Object.keys(chatCountsObj).length;
-  
-  // Топ-3 чаттера
-  const top3 = Object.entries(chatCountsObj)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3)
-    .map(([name, count]) => `${name} (${count})`)
-    .join(', ');
+  const totalMessages = parseInt(req.query.totalMessages) || 0;
+  const uniqueChatters = parseInt(req.query.uniqueChatters) || 0;
+  const top3 = ''; // без полного JSON топ-3 не посчитать, но он и не критичен
 
   // Склонение "котёнок/котёнка/котят"
   function pluralize(n, one, few, many) {
