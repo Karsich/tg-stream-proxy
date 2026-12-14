@@ -145,8 +145,10 @@ module.exports = async function handler(req, res) {
               fill: 'none', stroke: '#FFB74D', strokeWidth: 2 }),
           ]),
           h('div', { style: { fontFamily: 'Nunito', fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,0.9)',
-            whiteSpace: 'nowrap' } },
-                        'Самый активный котёнок: ' + topChatter + ' (' + topCount + ' сообщ.)'),
+  whiteSpace: 'nowrap' } },
+  topChatter !== '—' && topCount !== '0'
+    ? 'Самый активный котёнок: ' + topChatter + ' (' + topCount + ' сообщ.)'
+    : 'Самый активный котёнок: Ты! 💛'),
         ]),
       ]),
     ]),
@@ -173,8 +175,40 @@ module.exports = async function handler(req, res) {
     + topChatterLine
     + '\n🔗 twitch.tv/' + twitchUser;
 
+    // === Детальная статистика для личного чата ===
+  const chatCountsObj = (() => {
+    try { return JSON.parse(chatCounts); } catch { return {}; }
+  })();
+  const totalMessages = Object.values(chatCountsObj).reduce((sum, count) => sum + count, 0);
+  const uniqueChatters = Object.keys(chatCountsObj).length;
+
+  const personalCaption = '📊 <b>Детальная статистика стрима</b>\n\n'
+    + '⏱ Длительность: ' + duration + '\n'
+    + '👁 Пик зрителей: ' + peakLabel + '\n'
+    + '💬 Всего сообщений: ' + totalMessages + '\n'
+    + '👥 Уникальных чаттеров: ' + uniqueChatters + '\n'
+    + (topChatter !== '—' && topCount !== '0'
+      ? '🏆 Топ-чаттер: ' + topChatter + ' (' + topCount + ' сообщ.)\n'
+      : '🏆 Все котята молчали — ты был самым активным! 💛\n')
+    + '\nСпасибо за стрим! 🐱';
+
   try {
+    // Отправка в канал (картинка)
     const tgData = await shared.sendToTelegram(imageBuffer, caption, twitchUser, '🔗 Мой Twitch');
+    
+    // Отправка в личный чат (текст)
+    const personalChatId = process.env.PERSONAL_CHAT_ID;
+    if (personalChatId) {
+      const personalTgData = await shared.sendToTelegram(
+        null, // без картинки
+        personalCaption,
+        twitchUser,
+        null, // без кнопки
+        personalChatId
+      );
+      return res.status(200).json({ ok: true, telegram: tgData, personal: personalTgData });
+    }
+    
     return res.status(200).json({ ok: true, telegram: tgData });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
