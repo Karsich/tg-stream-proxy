@@ -184,12 +184,10 @@ module.exports = async function handler(req, res) {
     ? '💬 Самый активный котёнок: ' + topChatter + ' (' + topCount + ' сообщ.)\n'
     : '';
 
-  const caption = '🌙 <b>Стрим завершён</b>\n\n'
+    const caption = '🌙 <b>Стрим завершён</b>\n\n'
     + 'Спасибо всем котятам, кто был с нами! 💛\n\n'
     + '⏱ Длительность: ' + duration + '\n'
     + '👁 Пик: ' + peakLabel + '\n'
-    + '💬 Сообщений в чате: ' + totalMessages + '\n'
-    + '👥 Уникальных котят: ' + uniqueChatters + '\n'
     + topChatterLine
     + '\n🔗 twitch.tv/' + twitchUser;
 
