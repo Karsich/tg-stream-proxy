@@ -170,13 +170,18 @@ module.exports.sendToTelegram = async (imageBuffer, caption, twitchUser, replyMa
   
   const formData = new FormData();
   formData.append('chat_id', chatId);
-  formData.append('caption', caption);
   formData.append('parse_mode', 'HTML');
   
+  // Если есть картинка — отправляем как фото (поле caption)
   if (imageBuffer) {
     formData.append('photo', new Blob([imageBuffer], { type: 'image/png' }), 'preview.png');
+    formData.append('caption', caption);
+  } else {
+    // Если только текст — отправляем как сообщение (поле text)
+    formData.append('text', caption);
   }
   
+  // Если есть кнопка — добавляем
   if (replyMarkupText) {
     const replyMarkup = JSON.stringify({
       inline_keyboard: [[{ text: replyMarkupText, url: 'https://twitch.tv/' + twitchUser }]]
