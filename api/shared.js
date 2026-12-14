@@ -5,7 +5,7 @@ const FONT_URLS = {
   700: 'https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDFwmRTM9jo7eTWk.ttf',
   400: 'https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDLshRTM9jo7eTWk.ttf',
 };
-
+    
 // Загрузка шрифтов (один раз, кэшируется Vercel)
 let fontsCache = null;
 module.exports.loadFonts = async () => {
