@@ -14,6 +14,21 @@ module.exports = async function handler(req, res) {
   const topChatter = req.query.topChatter || '—';
   const topCount = req.query.topCount || '0';
   const peakViewersRaw = req.query.peakViewers || '—';
+  const chatCountsRaw = req.query.chatCounts || '{}';
+
+  // Парсим полный счётчик чата
+  let chatCountsObj = {};
+  try { chatCountsObj = JSON.parse(chatCountsRaw); } catch {}
+  
+  const totalMessages = Object.values(chatCountsObj).reduce((sum, n) => sum + n, 0);
+  const uniqueChatters = Object.keys(chatCountsObj).length;
+  
+  // Топ-3 чаттера (для красоты)
+  const top3 = Object.entries(chatCountsObj)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([name, count]) => `${name} (${count})`)
+    .join(', ');
 
   // Склонение "зритель/зрителя/зрителей"
     function pluralize(n, one, few, many) {
@@ -164,7 +179,7 @@ module.exports = async function handler(req, res) {
   const imageBuffer = Buffer.from(await image.arrayBuffer());
 
     // Формируем красивую подпись для топ-чаттера
-  const topChatterLine = topChatter !== '—'
+    const topChatterLine = topChatter !== '—' && topCount !== '0'
     ? '💬 Самый активный котёнок: ' + topChatter + ' (' + topCount + ' сообщ.)\n'
     : '';
 
@@ -172,6 +187,8 @@ module.exports = async function handler(req, res) {
     + 'Спасибо всем котятам, кто был с нами! 💛\n\n'
     + '⏱ Длительность: ' + duration + '\n'
     + '👁 Пик: ' + peakLabel + '\n'
+    + '💬 Сообщений в чате: ' + totalMessages + '\n'
+    + '👥 Уникальных котят: ' + uniqueChatters + '\n'
     + topChatterLine
     + '\n🔗 twitch.tv/' + twitchUser;
 
@@ -182,14 +199,22 @@ module.exports = async function handler(req, res) {
   const totalMessages = Object.values(chatCountsObj).reduce((sum, count) => sum + count, 0);
   const uniqueChatters = Object.keys(chatCountsObj).length;
 
+   const topChatterDetail = topChatter !== '—' && topCount !== '0'
+    ? '🏆 Топ-чаттер: ' + topChatter + ' (' + topCount + ' сообщ.)\n'
+    : '🏆 Все котята молчали — ты был самым активным! 💛\n';
+
+  const top3Line = top3 ? '🥇 Топ-3: ' + top3 + '\n' : '';
+
   const personalCaption = '📊 <b>Детальная статистика стрима</b>\n\n'
     + '⏱ Длительность: ' + duration + '\n'
     + '👁 Пик зрителей: ' + peakLabel + '\n'
     + '💬 Всего сообщений: ' + totalMessages + '\n'
-    + '👥 Уникальных чаттеров: ' + uniqueChatters + '\n'
-    + (topChatter !== '—' && topCount !== '0'
-      ? '🏆 Топ-чаттер: ' + topChatter + ' (' + topCount + ' сообщ.)\n'
-      : '🏆 Все котята молчали — ты был самым активным! 💛\n')
+    + '👥 Уникальных котят в чате: ' + uniqueChatters + '\n'
+    + (uniqueChatters > 0 && totalMessages > 0
+      ? '📈 Среднее на котёнка: ' + Math.round(totalMessages / uniqueChatters) + ' сообщ.\n'
+      : '')
+    + top3Line
+    + '\n' + topChatterDetail
     + '\nСпасибо за стрим! 🐱';
 
   try {
