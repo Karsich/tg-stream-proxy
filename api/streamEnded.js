@@ -13,6 +13,9 @@ module.exports = async function handler(req, res) {
   const duration = req.query.duration || '—';
   const topChatter = req.query.topChatter || '—';
   const topCount = req.query.topCount || '0';
+  const raidListRaw = req.query.raidList || '[]';
+  let raidList = [];
+  try { raidList = JSON.parse(raidListRaw); } catch {}
   const peakViewersRaw = req.query.peakViewers || '—';
   const totalMessages = parseInt(req.query.totalMessages) || 0;
   const uniqueChatters = parseInt(req.query.uniqueChatters) || 0;
@@ -186,14 +189,22 @@ module.exports = async function handler(req, res) {
 
   const top3Line = top3 ? '🥇 Топ-3: ' + top3 + '\n' : '';
 
-  const personalCaption = '📊 <b>Детальная статистика стрима</b>\n\n'
+  const raidLines = raidList.length > 0
+    ? raidList.map(r => `🔥 Рейд от ${r.user}: ${r.viewers} котят`).join('\n') + '\n'
+    : '';
+
+    const personalCaption = '📊 <b>Детальная статистика стрима</b>\n\n'
     + '⏱ Длительность: ' + duration + '\n'
     + '👁 Пик зрителей: ' + peakLabel + '\n'
+    + '📈 Пик достигнут: ' + peakTime + '\n'
     + '💬 Всего сообщений: ' + totalMessages + '\n'
     + '👥 Уникальных котят в чате: ' + uniqueChatters + '\n'
     + (uniqueChatters > 0 && totalMessages > 0
       ? '📈 Среднее на котёнка: ' + Math.round(totalMessages / uniqueChatters) + ' сообщ.\n'
       : '')
+    + '🔔 Новых фолловеров: ' + followCount + '\n'
+    + (followCount > 0 ? '🎉 Спасибо новым котятам! 💛\n' : '')
+    + raidLines      // ← новые рейды
     + top3Line
     + '\n' + topChatterDetail
     + '\nСпасибо за стрим! 🐱';
