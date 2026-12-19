@@ -198,23 +198,8 @@ module.exports = async function handler(req, res) {
     + '\n' + topChatterDetail
     + '\nСпасибо за стрим! 🐱';
 
-  try {
-    // Отправка в канал (картинка)
+    try {
     const tgData = await shared.sendToTelegram(imageBuffer, caption, twitchUser, '🔗 Мой Twitch');
-    
-    // Отправка в личный чат (текст)
-    const personalChatId = process.env.PERSONAL_CHAT_ID;
-    if (personalChatId) {
-      const personalTgData = await shared.sendToTelegram(
-        null,
-        personalCaption,
-        twitchUser,
-        null,
-        personalChatId
-      );
-      return res.status(200).json({ ok: true, telegram: tgData, personal: personalTgData });
-    }
-    
     return res.status(200).json({ ok: true, telegram: tgData });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
