@@ -1,11 +1,17 @@
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
 
-  const {
+    const {
     key, photoBase64, title, game, duration,
     startTime, endTime, peakViewers, peakTime,
-    totalMessages, uniqueChatters, followCount, topChatter, topCount
+    totalMessages, uniqueChatters, followCount, topChatter, topCount, raidList
   } = req.body || {};
+
+    let raidArr = [];
+  try { raidArr = JSON.parse(raidList || '[]'); } catch {}
+  const raidLines = raidArr.length > 0
+    ? raidArr.map(r => '🔥 Рейд от ' + r.user + ': ' + r.viewers + ' котят').join('\n') + '\n'
+    : '';
 
   if (key !== process.env.SECRET_KEY) return res.status(403).json({ error: 'bad key' });
 
@@ -41,6 +47,7 @@ module.exports = async function handler(req, res) {
     '💬 Сообщений: ' + totalMessages + '  👥 Котят: ' + uniqueChatters +
     (avg > 0 ? '  📊 ~' + avg + ' на котёнка' : '') + '\n' +
     '🔔 Фолловеров: ' + followCount + '\n' +
+    raidLines +
     topLine;
 
   const form = new FormData();
