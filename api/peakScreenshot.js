@@ -65,6 +65,32 @@ module.exports = async function handler(req, res) {
     endpoint = 'sendMessage';
   }
 
+    // === Экспорт в Google Sheets (fire-and-forget, не ломает ответ) ===
+  if (process.env.GOOGLE_SCRIPT_URL) {
+    const params = new URLSearchParams({
+      secret: process.env.SECRET_KEY,
+      date: new Date().toISOString().slice(0, 10),
+      startTime: startTime || '',
+      endTime: endTime || '',
+      duration: duration || '',
+      game: game || '',
+      title: title || '',
+      peakViewers: peakViewers || '',
+      peakTime: peakTime || '',
+      totalMessages: totalMessages || '',
+      uniqueChatters: uniqueChatters || '',
+      followCount: followCount || '',
+      raidList: (function(){ try { return JSON.parse(raidList||'[]').map(r=>r.user+':'+r.viewers).join('; '); } catch(e){ return ''; } })(),
+      topChatter: topChatter || '',
+      topCount: topCount || ''
+    });
+
+    fetch(process.env.GOOGLE_SCRIPT_URL + '?' + params.toString(), { method: 'GET' })
+      .then(r => r.json())
+      .then(d => console.log('Sheets export:', JSON.stringify(d)))
+      .catch(err => console.log('Sheets export failed:', err.message));
+  }
+  
   try {
     const r = await fetch('https://api.telegram.org/bot' + token + '/' + endpoint,
       { method: 'POST', body: form });
