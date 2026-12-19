@@ -17,6 +17,8 @@ module.exports = async function handler(req, res) {
   let raidList = [];
   try { raidList = JSON.parse(raidListRaw); } catch {}
   const peakViewersRaw = req.query.peakViewers || '—';
+  const peakTime = req.query.peakTime || '—';
+  const followCount = parseInt(req.query.followCount) || 0;
   const totalMessages = parseInt(req.query.totalMessages) || 0;
   const uniqueChatters = parseInt(req.query.uniqueChatters) || 0;
   const top3 = ''; // без полного JSON топ-3 не посчитать, но он и не критичен
@@ -175,11 +177,16 @@ module.exports = async function handler(req, res) {
     ? '💬 Самый активный котёнок: ' + topChatter + ' (' + topCount + ' сообщ.)\n'
     : '';
 
-    const caption = '🌙 <b>Стрим завершён</b>\n\n'
+  const raidLine = raidList.length > 0
+    ? '🔥 Рейд от ' + raidList.map(r => r.user + ' (' + r.viewers + ')').join(', ') + '\n'
+    : '';
+
+  const caption = '🌙 <b>Стрим завершён</b>\n\n'
     + 'Спасибо всем котятам, кто был с нами! 💛\n\n'
     + '⏱ Длительность: ' + duration + '\n'
     + '👁 Пик: ' + peakLabel + '\n'
     + topChatterLine
+    + raidLine
     + '\n🔗 twitch.tv/' + twitchUser;
 
   // Caption для личного чата
@@ -209,8 +216,23 @@ module.exports = async function handler(req, res) {
     + '\n' + topChatterDetail
     + '\nСпасибо за стрим! 🐱';
 
-    try {
+      try {
+    // Отправка в канал (картинка)
     const tgData = await shared.sendToTelegram(imageBuffer, caption, twitchUser, '🔗 Мой Twitch');
+    
+    // Отправка в личный чат (текст)
+    const personalChatId = process.env.PERSONAL_CHAT_ID;
+    if (personalChatId) {
+      const personalTgData = await shared.sendToTelegram(
+        null,
+        personalCaption,
+        twitchUser,
+        null,
+        personalChatId
+      );
+      return res.status(200).json({ ok: true, telegram: tgData, personal: personalTgData });
+    }
+    
     return res.status(200).json({ ok: true, telegram: tgData });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
