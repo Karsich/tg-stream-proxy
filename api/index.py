@@ -4,15 +4,14 @@ from fastapi import FastAPI, Request
 from aiogram import Bot, Dispatcher, F
 from aiogram.types import Message, Update
 
-# Настройка логирования (чтобы видеть ошибки в логах Vercel)
+# Настройка логирования
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = FastAPI()
 
-# Берем токен из переменных Vercel
+# Берем переменные окружения
 BOT_TOKEN = os.getenv("TELEGRAM_TOKEN")
-# ID чата из вашего запроса (можно также вынести в переменную окружения TARGET_CHAT_ID)
 TARGET_CHAT_ID = int(os.getenv("TARGET_CHAT_ID", "-1005871943280"))
 BANNED_STICKER_SET = "pack_8q0fqi_6174"
 
@@ -45,28 +44,27 @@ async def handle_spam_sticker(message: Message):
 # === ОБРАБОТКА ВЕБХУКА ОТ TELEGRAM ===
 @app.post("/")
 async def webhook(request: Request):
-    # Получаем JSON от Telegram
     data = await request.json()
     update = Update.model_validate(data, context={"bot": bot})
-    
-    # Передаем обновление в aiogram
     await dp.feed_webhook_update(bot, update)
     return {"ok": True}
 
-# === УТИЛИТА ДЛЯ НАСТРОЙКИ ВЕБХУКА ===
+# === УТИЛИТА ДЛЯ НАСТРОЙКИ ВЕБХУКА (ИСПРАВЛЕНО) ===
 @app.get("/setwebhook")
-async def set_webhook():
-    """
-    Откройте этот адрес в браузере ПОСЛЕ деплоя, чтобы привязать Telegram к вашему сайту.
-    """
+async def set_webhook(request: Request):
     if not BOT_TOKEN:
         return {"error": "TELEGRAM_TOKEN not found in environment variables"}
     
-    # Формируем URL вашего сайта на Vercel (замените YOUR_PROJECT_NAME на реальный)
-    # Vercel автоматически подставит правильный URL, если использовать запрос, 
-    # но для простоты мы возьмем его из заголовков или зададим вручную.
-    host = request.headers.get("host")
+    # Получаем домен из заголовков или из переменной окружения Vercel
+    host = request.headers.get("host") or os.getenv("VERCEL_URL")
+    
+    if not host:
+        return {"error": "Не удалось определить домен. Проверьте переменную VERCEL_URL или заголовки."}
+        
     webhook_url = f"https://{host}/"
     
-    response = await bot.set_webhook(url=webhook_url)
-    return {"message": "Webhook set!", "details": response}
+    try:
+        response = await bot.set_webhook(url=webhook_url)
+        return {"message": "Webhook set successfully!", "details": response}
+    except Exception as e:
+        return {"error": str(e)}
