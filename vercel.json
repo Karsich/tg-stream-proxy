@@ -1,14 +1,16 @@
 {
-  "builds": [
-    {
-      "src": "api/index.py",
-      "use": "@vercel/python"
+  "functions": {
+    "api/*.js": {
+      "runtime": "@vercel/node@3"
+    },
+    "api/index.py": {
+      "runtime": "@vercel/python@3"
     }
-  ],
+  },
   "routes": [
-    {
-      "src": "/(.*)",
-      "dest": "api/index.py"
-    }
+    { "src": "/api/streamStarted", "dest": "/api/streamStarted.js" },
+    { "src": "/api/streamEnded", "dest": "/api/streamEnded.js" },
+    { "src": "/api/peakScreenshot", "dest": "/api/peakScreenshot.js" },
+    { "src": "/api/(.*)", "dest": "/api/index.py" }
   ]
 }
